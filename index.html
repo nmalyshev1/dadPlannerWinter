@@ -889,11 +889,10 @@
                 <div class="alpinbus-form-row"><label>Last name:</label><div class="client-ac-wrap" style="position:relative;"><input type="text" id="m-lastName" autocomplete="off" oninput="onClientNameInput()" onkeydown="handleClientAcKey(event,'last')" onblur="setTimeout(()=>closeClientAcDrop('last'),180)"><div class="client-ac-dropdown" id="client-ac-drop-last" style="display:none;"></div></div></div>
                 <div class="alpinbus-form-row"><label>Email:</label><input type="email" id="m-email" oninput="checkReturningClient()"></div>
                 <div class="alpinbus-form-row"><label>Mobile:</label><input type="tel" id="m-phone" placeholder="+33 6 12 34 56 78" oninput="checkReturningClient()"></div>
-                <div class="alpinbus-form-row"><label>Alt. Phone:</label><input type="text" id="m-altPhone"></div>
 
                 <div style="border-top:1px dashed var(--border);margin:8px 0;"></div>
 
-                <!-- Status & affiliate -->
+                <!-- Status & Source -->
                 <div class="alpinbus-form-row">
                   <label>Status:</label>
                   <select id="m-status">
@@ -907,8 +906,6 @@
                   <label>Source:</label>
                   <select id="m-source"></select>
                 </div>
-                <div class="alpinbus-form-row"><label>Affiliate:</label><select id="m-fromAffiliate"><option value="">— Select —</option></select></div>
-                <div class="alpinbus-form-row"><label>Cust. Ref.:</label><input type="text" id="m-custRefNum"></div>
 
                 <div style="border-top:1px dashed var(--border);margin:8px 0;"></div>
 
@@ -988,7 +985,6 @@
                 <!-- Notes -->
                 <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Notes:</label><textarea id="m-requirements" rows="2"></textarea></div>
                 <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Cust. notes:</label><textarea id="m-customerNotes" rows="2"></textarea></div>
-                <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Internal:</label><textarea id="m-internalNotes" rows="2"></textarea></div>
 
                 <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;">
                   <button type="submit" class="btn">💾 Save Booking</button>
@@ -1243,11 +1239,10 @@
               <div class="alpinbus-form-row"><label>Last name:</label><input type="text" id="edit-lastName"></div>
               <div class="alpinbus-form-row"><label>Email:</label><input type="email" id="edit-email"></div>
               <div class="alpinbus-form-row"><label>Mobile:</label><input type="text" id="edit-phone"></div>
-              <div class="alpinbus-form-row"><label>Alt. Phone:</label><input type="text" id="edit-altPhone"></div>
 
               <div style="border-top:1px dashed var(--border);margin:8px 0;"></div>
 
-              <!-- Status & Affiliate -->
+              <!-- Status & Source -->
               <div class="alpinbus-form-row">
                 <label>Status:</label>
                 <select id="edit-status">
@@ -1261,12 +1256,10 @@
                 <label>Source:</label>
                 <select id="edit-source">
                   <option value="Alpinbus">Alpinbus</option>
-                  <option value="Transfer">Transfer</option>
                   <option value="Direct">Direct</option>
+                  <option value="SIA High Level">SIA High Level</option>
                 </select>
               </div>
-              <div class="alpinbus-form-row"><label>Affiliate:</label><select id="edit-fromAffiliate"><option value="">— Select —</option></select></div>
-              <div class="alpinbus-form-row"><label>Cust. Ref.:</label><input type="text" id="edit-custRefNum"></div>
 
               <div style="border-top:1px dashed var(--border);margin:8px 0;"></div>
 
@@ -1320,7 +1313,6 @@
               <!-- Notes -->
               <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Notes:</label><textarea id="edit-requirements" rows="2"></textarea></div>
               <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Cust. notes:</label><textarea id="edit-customerNotes" rows="2"></textarea></div>
-              <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Internal:</label><textarea id="edit-internalNotes" rows="2"></textarea></div>
 
               <div style="margin-top:8px;">
                 <button type="button" class="alpinbus-link-blue" onclick="switchTab('calendar-tab',document.getElementById('nav-calendar'));closeModal();">Show in calendar</button>
@@ -1597,15 +1589,17 @@ function wipeExpenseFromCloud(id) {
   }
 }
 const DEFAULT_SETTINGS = {
+  schemaVersion: 2,
   vehicles:[
     {id:'v1',name:'Mercedes E-Class',plate:''},
-    {id:'v2',name:'Mercedes V-Class #1',plate:''},
-    {id:'v3',name:'Mercedes V-Class #2',plate:''},
+    {id:'v2',name:'V-Class 5',plate:''},
+    {id:'v3',name:'V-Class 6',plate:''},
     {id:'v4',name:'Renault Trafic SpaceClass',plate:''},
   ],
   drivers:[
-    {id:'d1',name:'Nikolai'},
-    {id:'d2',name:'Sergei'},
+    {id:'d1',name:'Юра'},
+    {id:'d2',name:'Федя'},
+    {id:'d3',name:'Я'},
   ],
   partners:[
     {id:'p1',name:'Alpinbus'},
@@ -1615,12 +1609,48 @@ const DEFAULT_SETTINGS = {
   sources:[
     {id:'s1',name:'Direct'},
     {id:'s2',name:'Alpinbus'},
-    {id:'s3',name:'Transfer'},
     {id:'s4',name:'Website'},
     {id:'s5',name:'WhatsApp'},
-    {id:'s6',name:'Hotel Concierge'}
+    {id:'s6',name:'Hotel Concierge'},
+    {id:'s7',name:'SIA High Level'}
   ]
 };
+function migrateSettings(s) {
+  let changed = false;
+  if (!s || typeof s !== 'object') return false;
+  if (!s.schemaVersion || s.schemaVersion < 2) {
+    if (Array.isArray(s.vehicles)) {
+      s.vehicles = s.vehicles.map(v => {
+        if (v && v.name === 'Mercedes V-Class #1') { changed = true; return {...v, name: 'V-Class 5'}; }
+        if (v && v.name === 'Mercedes V-Class #2') { changed = true; return {...v, name: 'V-Class 6'}; }
+        return v;
+      });
+    }
+    if (Array.isArray(s.drivers)) {
+      const legacyNames = s.drivers.map(d => d && d.name).join('|');
+      if (legacyNames === 'Nikolai|Sergei') {
+        s.drivers = DEFAULT_SETTINGS.drivers.map(d => ({...d}));
+        changed = true;
+      }
+    }
+    if (Array.isArray(s.sources)) {
+      const beforeLen = s.sources.length;
+      s.sources = s.sources.filter(src => {
+        const name = typeof src === 'object' ? src.name : src;
+        return name !== 'Transfer';
+      });
+      if (s.sources.length !== beforeLen) changed = true;
+      const hasSia = s.sources.some(src => (typeof src === 'object' ? src.name : src).toLowerCase() === 'sia high level');
+      if (!hasSia) {
+        s.sources.push({id:'s7',name:'SIA High Level'});
+        changed = true;
+      }
+    }
+    s.schemaVersion = 2;
+    changed = true;
+  }
+  return changed;
+}
 let bookings=[], expenses=[], settings={...DEFAULT_SETTINGS};
 let calDate=new Date(), calView='day';
 let sort={col:'datetime',asc:true}, archSort={col:'datetime',asc:false};
@@ -1928,6 +1958,7 @@ function loadLocalData() {
       if(!settings.drivers || !settings.drivers.length) settings.drivers=[...DEFAULT_SETTINGS.drivers];
       if(!settings.partners || !settings.partners.length) settings.partners=[...DEFAULT_SETTINGS.partners];
       if(!settings.sources || !settings.sources.length) settings.sources=[...DEFAULT_SETTINGS.sources];
+      if(migrateSettings(settings)){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
     }
   }catch(e){}
   
@@ -2121,8 +2152,8 @@ function syncNow(silent=false) {
         if(!sc)return;
         try{
           const ps=JSON.parse(decodeURIComponent(sc));
-          if(ps&&ps.vehicles){settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
-        }catch(e){try{const ps=JSON.parse(sc);if(ps&&ps.vehicles){settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}}catch(e2){}}
+          if(ps&&ps.vehicles){const mig=migrateSettings(ps);settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));if(mig)pushSettingsToCloud();}
+        }catch(e){try{const ps=JSON.parse(sc);if(ps&&ps.vehicles){const mig=migrateSettings(ps);settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));if(mig)pushSettingsToCloud();}}catch(e2){}}
       }).catch(()=>{});
 
     const bookingFetches = activeBIds.length ? Promise.all(activeBIds.map(id => fetchBookingById(id))) : Promise.resolve([]);
@@ -3195,15 +3226,15 @@ function openModal(id){
   document.getElementById('edit-lastName').value=b.lastName||nameParts.slice(1).join(' ')||'';
   document.getElementById('edit-email').value=b.email||'';
   document.getElementById('edit-phone').value=b.phone||'';
-  document.getElementById('edit-altPhone').value=b.altPhone||'';
+  const editAltEl=document.getElementById('edit-altPhone'); if(editAltEl) editAltEl.value=b.altPhone||'';
   document.getElementById('edit-address').value=b.address||'';
   
   document.getElementById('edit-status').value=b.status||'Confirmed';
   populateSourceSelect(document.getElementById('edit-source'), b.source || 'Direct');
-  populateAffiliateSelect(document.getElementById('edit-fromAffiliate'), b.fromAffiliate || '');
-  document.getElementById('edit-custRefNum').value=b.custRefNum||'';
+  const editAffEl=document.getElementById('edit-fromAffiliate'); if(editAffEl) populateAffiliateSelect(editAffEl, b.fromAffiliate || '');
+  const editRefEl=document.getElementById('edit-custRefNum'); if(editRefEl) editRefEl.value=b.custRefNum||'';
   document.getElementById('edit-customerNotes').value=b.customerNotes||'';
-  document.getElementById('edit-internalNotes').value=b.internalNotes||'';
+  const editIntEl=document.getElementById('edit-internalNotes'); if(editIntEl) editIntEl.value=b.internalNotes||'';
 
   // Operations
   document.getElementById('edit-car').value=b.car||'';
@@ -3277,16 +3308,16 @@ function handleEditSubmit(e){
     bookings[i].name=(fn+' '+ln).trim()||bookings[i].name;
     bookings[i].email=document.getElementById('edit-email').value;
     bookings[i].phone=document.getElementById('edit-phone').value;
-    bookings[i].altPhone=document.getElementById('edit-altPhone').value;
+    const altEl=document.getElementById('edit-altPhone'); if(altEl) bookings[i].altPhone=altEl.value;
     bookings[i].address=document.getElementById('edit-address').value;
 
     bookings[i].status=document.getElementById('edit-status').value;
     bookings[i].source=document.getElementById('edit-source').value;
     const affEl=document.getElementById('edit-fromAffiliate');
     if(affEl) bookings[i].fromAffiliate=affEl.value;
-    bookings[i].custRefNum=document.getElementById('edit-custRefNum').value;
+    const refEl=document.getElementById('edit-custRefNum'); if(refEl) bookings[i].custRefNum=refEl.value;
     bookings[i].customerNotes=document.getElementById('edit-customerNotes').value;
-    bookings[i].internalNotes=document.getElementById('edit-internalNotes').value;
+    const intEl=document.getElementById('edit-internalNotes'); if(intEl) bookings[i].internalNotes=intEl.value;
 
     bookings[i].j1Car=document.getElementById('edit-j1-car').value||'';
     bookings[i].car=bookings[i].j1Car; // mirror j1 car as main vehicle
