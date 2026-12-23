@@ -195,6 +195,8 @@
     .expense-cat-badge.fuel      { background:rgba(212,134,10,0.12); color:var(--status-pending); border:1px solid rgba(212,134,10,0.2); }
     .expense-cat-badge.toll      { background:rgba(27,127,74,0.12); color:var(--status-confirmed); border:1px solid rgba(27,127,74,0.2); }
     .expense-cat-badge.commission{ background:rgba(192,57,43,0.12); color:var(--status-cancelled); border:1px solid rgba(192,57,43,0.2); }
+    .expense-cat-badge.driver_fedor { background:rgba(142,68,173,0.12); color:#7d3c98; border:1px solid rgba(142,68,173,0.25); }
+    .expense-cat-badge.driver_yura  { background:rgba(22,160,133,0.12); color:#117a65; border:1px solid rgba(22,160,133,0.25); }
     .expense-cat-badge.other     { background:rgba(90,86,80,0.1); color:var(--text-secondary); border:1px solid var(--border); }
 
     /* ── CALENDAR ───────────────────────────────────── */
@@ -970,6 +972,8 @@
                     <option value="None">None</option>
                     <option value="Commission">💸 Commission</option>
                     <option value="Rental">🏠 Rental</option>
+                    <option value="Rental V5">🏠 Rental V5</option>
+                    <option value="Rental V6">🏠 Rental V6</option>
                     <option value="Partner">🤝 Partner</option>
                   </select>
                 </div>
@@ -984,7 +988,6 @@
 
                 <!-- Notes -->
                 <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Notes:</label><textarea id="m-requirements" rows="2"></textarea></div>
-                <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Cust. notes:</label><textarea id="m-customerNotes" rows="2"></textarea></div>
 
                 <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;">
                   <button type="submit" class="btn">💾 Save Booking</button>
@@ -1045,6 +1048,8 @@
                   <option value="commission" data-i18n-opt="cat_commission">💸 Commission</option>
                   <option value="fuel" data-i18n-opt="cat_fuel">⛽ Fuel</option>
                   <option value="toll" data-i18n-opt="cat_toll">🛣️ Toll</option>
+                  <option value="driver_fedor" data-i18n-opt="cat_driver_fedor">👤 Driver Fedor</option>
+                  <option value="driver_yura" data-i18n-opt="cat_driver_yura">👤 Driver Yura</option>
                   <option value="other" data-i18n-opt="cat_other">📦 Other</option>
                 </select>
               </div>
@@ -1070,7 +1075,10 @@
               <option value="ALL">All</option>
               <option value="rental">Rental</option><option value="partner">Partner</option>
               <option value="commission">Commission</option><option value="fuel">Fuel</option>
-              <option value="toll">Toll</option><option value="other">Other</option>
+              <option value="toll">Toll</option>
+              <option value="driver_fedor" data-i18n-opt="cat_driver_fedor">👤 Driver Fedor</option>
+              <option value="driver_yura" data-i18n-opt="cat_driver_yura">👤 Driver Yura</option>
+              <option value="other">Other</option>
             </select>
             <input type="month" id="exp-filter-month" onchange="renderExpenses()">
             <button class="btn btn-secondary" style="padding:8px 12px;" onclick="clearExpenseFilters()" data-i18n-btn="btn_clear">Clear</button>
@@ -1273,10 +1281,7 @@
                 <div class="alpinbus-form-row" style="margin-bottom:0;"><label>Flight #:</label><input type="text" id="edit-flightInfo"></div>
                 <div class="alpinbus-form-row" style="margin-bottom:0;grid-template-columns:55px 1fr;"><label>From:</label><input type="text" id="edit-flyingFrom"></div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;">
-                <div class="alpinbus-form-row" style="margin-bottom:0;"><label>Flight in:</label><div style="display:flex;gap:3px;"><input type="date" id="edit-flightDate" style="flex:1;min-width:0;"><input type="time" id="edit-flightTime" style="width:75px;"></div></div>
-                <div class="alpinbus-form-row" style="margin-bottom:0;grid-template-columns:55px 1fr;"><label>Pickup:</label><div style="display:flex;gap:3px;"><input type="date" id="edit-pickupDate" style="flex:1;min-width:0;"><input type="time" id="edit-pickupTime" style="width:75px;"></div></div>
-              </div>
+              <div class="alpinbus-form-row" style="margin-bottom:7px;"><label>Pickup:</label><div style="display:flex;gap:4px;"><input type="date" id="edit-pickupDate" style="flex:1;min-width:0;"><input type="time" id="edit-pickupTime" style="width:85px;"></div></div>
 
               <!-- Options -->
               <div class="alpinbus-inline-opts">
@@ -1305,14 +1310,13 @@
 
               <!-- Payout -->
               <div class="alpinbus-form-row"><label>Payout (€):</label><input type="number" id="edit-payoutAmount" min="0" value="0"></div>
-              <div class="alpinbus-form-row"><label>Payout Type:</label><select id="edit-payoutType"><option value="None">None</option><option value="Commission">💸 Commission</option><option value="Rental">🏠 Rental</option><option value="Partner">🤝 Partner</option></select></div>
+              <div class="alpinbus-form-row"><label>Payout Type:</label><select id="edit-payoutType"><option value="None">None</option><option value="Commission">💸 Commission</option><option value="Rental">🏠 Rental</option><option value="Rental V5">🏠 Rental V5</option><option value="Rental V6">🏠 Rental V6</option><option value="Partner">🤝 Partner</option></select></div>
               <div class="alpinbus-form-row"><label>Payout paid:</label><select id="edit-paymentStatus-ops"><option value="Unpaid">❌ Unpaid</option><option value="Paid">✅ Paid</option></select></div>
 
               <div style="border-top:1px dashed var(--border);margin:8px 0;"></div>
 
               <!-- Notes -->
               <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Notes:</label><textarea id="edit-requirements" rows="2"></textarea></div>
-              <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Cust. notes:</label><textarea id="edit-customerNotes" rows="2"></textarea></div>
 
               <div style="margin-top:8px;">
                 <button type="button" class="alpinbus-link-blue" onclick="switchTab('calendar-tab',document.getElementById('nav-calendar'));closeModal();">Show in calendar</button>
@@ -1383,7 +1387,7 @@ const LANG = {
     exp_desc:'Description', exp_partner_name:'Partner / Agency', exp_save:'Save Expense',
     exp_records:'Expense Records',
     cat_rental:'🏠 Rental', cat_partner:'🤝 Partner', cat_commission:'💸 Commission',
-    cat_fuel:'⛽ Fuel', cat_toll:'🛣️ Toll', cat_other:'📦 Other',
+    cat_fuel:'⛽ Fuel', cat_toll:'🛣️ Toll', cat_driver_fedor:'👤 Driver Fedor', cat_driver_yura:'👤 Driver Yura', cat_other:'📦 Other',
     an_net:'Net Profit', an_conf_rev:'Confirmed Revenue', an_paid:'Paid to You',
     an_awaiting:'Awaiting Payment', an_expenses:'Total Expenses', an_commission:'Commissions Paid',
     an_rental:'Rental Costs', an_partner:'Partner Costs', an_total:'Total Bookings',
@@ -1427,7 +1431,7 @@ const LANG = {
     exp_desc:'Описание', exp_partner_name:'Партнёр / Агентство', exp_save:'Сохранить расход',
     exp_records:'Записи расходов',
     cat_rental:'🏠 Аренда авто', cat_partner:'🤝 Партнёр', cat_commission:'💸 Комиссия',
-    cat_fuel:'⛽ Топливо', cat_toll:'🛣️ Дорожный сбор', cat_other:'📦 Прочее',
+    cat_fuel:'⛽ Топливо', cat_toll:'🛣️ Дорожный сбор', cat_driver_fedor:'👤 Водитель Федор', cat_driver_yura:'👤 Водитель Юра', cat_other:'📦 Прочее',
     an_net:'Чистая прибыль', an_conf_rev:'Подтверждённая выручка', an_paid:'Получено оплат',
     an_awaiting:'Ожидает оплаты', an_expenses:'Всего расходов', an_commission:'Комиссии',
     an_rental:'Аренда авто', an_partner:'Партнёры', an_total:'Всего заказов',
@@ -3233,7 +3237,7 @@ function openModal(id){
   populateSourceSelect(document.getElementById('edit-source'), b.source || 'Direct');
   const editAffEl=document.getElementById('edit-fromAffiliate'); if(editAffEl) populateAffiliateSelect(editAffEl, b.fromAffiliate || '');
   const editRefEl=document.getElementById('edit-custRefNum'); if(editRefEl) editRefEl.value=b.custRefNum||'';
-  document.getElementById('edit-customerNotes').value=b.customerNotes||'';
+  const editCustNotesEl=document.getElementById('edit-customerNotes'); if(editCustNotesEl) editCustNotesEl.value=b.customerNotes||'';
   const editIntEl=document.getElementById('edit-internalNotes'); if(editIntEl) editIntEl.value=b.internalNotes||'';
 
   // Operations
@@ -3253,12 +3257,16 @@ function openModal(id){
   document.getElementById('edit-flightInfo').value=b.flightInfo||'';
   document.getElementById('edit-flyingFrom').value=b.flyingFrom||'';
 
-  if(b.flightArrives){
-    const fd=b.flightArrives.split('T');
-    document.getElementById('edit-flightDate').value=fd[0]||'';
-    document.getElementById('edit-flightTime').value=fd[1]||'';
-  } else {
-    document.getElementById('edit-flightDate').value=''; document.getElementById('edit-flightTime').value='';
+  const editFlightDateEl=document.getElementById('edit-flightDate');
+  const editFlightTimeEl=document.getElementById('edit-flightTime');
+  if(editFlightDateEl&&editFlightTimeEl){
+    if(b.flightArrives){
+      const fd=b.flightArrives.split('T');
+      editFlightDateEl.value=fd[0]||'';
+      editFlightTimeEl.value=fd[1]||'';
+    } else {
+      editFlightDateEl.value=''; editFlightTimeEl.value='';
+    }
   }
   if(b.datetime){
     const pd=b.datetime.split('T');
@@ -3316,7 +3324,7 @@ function handleEditSubmit(e){
     const affEl=document.getElementById('edit-fromAffiliate');
     if(affEl) bookings[i].fromAffiliate=affEl.value;
     const refEl=document.getElementById('edit-custRefNum'); if(refEl) bookings[i].custRefNum=refEl.value;
-    bookings[i].customerNotes=document.getElementById('edit-customerNotes').value;
+    const custNotesEl=document.getElementById('edit-customerNotes'); if(custNotesEl) bookings[i].customerNotes=custNotesEl.value;
     const intEl=document.getElementById('edit-internalNotes'); if(intEl) bookings[i].internalNotes=intEl.value;
 
     bookings[i].j1Car=document.getElementById('edit-j1-car').value||'';
@@ -3335,10 +3343,14 @@ function handleEditSubmit(e){
     bookings[i].flightInfo=document.getElementById('edit-flightInfo').value;
     bookings[i].flyingFrom=document.getElementById('edit-flyingFrom').value;
 
-    const fDate=document.getElementById('edit-flightDate').value;
-    const fTime=document.getElementById('edit-flightTime').value;
-    if(fDate&&fTime) bookings[i].flightArrives=`${fDate}T${fTime}`;
-    else if(fDate) bookings[i].flightArrives=`${fDate}T12:00`;
+    const fDateEl=document.getElementById('edit-flightDate');
+    const fTimeEl=document.getElementById('edit-flightTime');
+    if(fDateEl&&fTimeEl){
+      const fDate=fDateEl.value;
+      const fTime=fTimeEl.value;
+      if(fDate&&fTime) bookings[i].flightArrives=`${fDate}T${fTime}`;
+      else if(fDate) bookings[i].flightArrives=`${fDate}T12:00`;
+    }
 
     const pDate=document.getElementById('edit-pickupDate').value;
     const pTime=document.getElementById('edit-pickupTime').value;
@@ -3678,6 +3690,14 @@ function deleteExpense(id){
   showToast(currentLang==='ru'?'Удалено':'Deleted');
 }
 function clearExpenseFilters(){document.getElementById('exp-filter-cat').value='ALL';document.getElementById('exp-filter-month').value='';renderExpenses();}
+function getExpenseCatLabel(cat){
+  if(!cat) return 'Other';
+  const labels={
+    driver_fedor: currentLang==='ru'?'Водитель Федор':'Driver Fedor',
+    driver_yura: currentLang==='ru'?'Водитель Юра':'Driver Yura'
+  };
+  return labels[cat] || (cat.charAt(0).toUpperCase()+cat.slice(1));
+}
 function renderExpenses(){
   const tbody=document.getElementById('expense-table-body'),noData=document.getElementById('expense-no-data');
   const fCat=document.getElementById('exp-filter-cat').value,fMonth=document.getElementById('exp-filter-month').value;
@@ -3689,7 +3709,7 @@ function renderExpenses(){
   if(!filtered.length){noData.style.display='block';return;}noData.style.display='none';
   filtered.forEach(exp=>{
     const tr=document.createElement('tr');
-    const catLabel=exp.category.charAt(0).toUpperCase()+exp.category.slice(1);
+    const catLabel=getExpenseCatLabel(exp.category);
     tr.innerHTML=`
       <td style="font-weight:600">${exp.date||'—'}</td>
       <td><span class="expense-cat-badge ${exp.category}">${catLabel}</span></td>
@@ -3718,7 +3738,7 @@ function updateAnalytics(){
   // A rental = carType 'Rented' OR payoutType 'Rental'
   const bookingsWithPayout=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0);
   const rentalPayouts=bookingsWithPayout
-    .filter(b=>b.carType==='Rented'||b.payoutType==='Rental')
+    .filter(b=>b.carType==='Rented'||(b.payoutType&&b.payoutType.startsWith('Rental')))
     .reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
   const partnerPayouts=bookingsWithPayout
     .filter(b=>b.payoutType==='Partner'&&b.carType!=='Rented')
@@ -3830,7 +3850,7 @@ function showStatDetail(type){
   } else if(type==='rental'){
     title.textContent='🏠 Rental Costs Breakdown';
     const rentalExpList=expenses.filter(e=>e.category==='rental');
-    const rentalBookings=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0&&(b.carType==='Rented'||b.payoutType==='Rental')).sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
+    const rentalBookings=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0&&(b.carType==='Rented'||(b.payoutType&&b.payoutType.startsWith('Rental')))).sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
     let rHtml='';
     if(rentalBookings.length){
       rHtml+=`<div style="font-weight:700;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">From Bookings</div>`;
@@ -3909,7 +3929,7 @@ function buildExpenseDetailTable(list, caption='', currentType=''){
   let html=`<table class="stat-detail-table"><thead><tr><th>Date</th><th>Category</th><th>Partner</th><th>Amount</th><th>Description</th><th style="text-align:center;">Action</th></tr></thead><tbody>`;
   if(!list.length)html+='<tr><td colspan="6" class="no-data">No expenses or commissions</td></tr>';
   list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(e=>{
-    const catLabel=e.category?e.category.charAt(0).toUpperCase()+e.category.slice(1):'Other';
+    const catLabel=getExpenseCatLabel(e.category);
     html+=`<tr>
       <td style="font-weight:600">${e.date||'—'}</td>
       <td><span class="expense-cat-badge ${e.category}">${catLabel}</span></td>
