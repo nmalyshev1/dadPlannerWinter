@@ -76,6 +76,10 @@
 
     /* ── LAYOUT ─────────────────────────────────────── */
     main { flex:1; padding:26px 20px; width:100%; margin:0 auto; display:grid; grid-template-columns:160px 1fr; gap:18px; }
+    main.full-width-layout { grid-template-columns:1fr; padding:0; gap:0; max-width:100%; }
+    main.full-width-layout .sidebar { display:none; }
+    main.full-width-layout #calendar-tab .panel { border-radius:0; border:none; margin-bottom:0; min-height:calc(100vh - 58px); display:flex; flex-direction:column; }
+    main.full-width-layout .alpinbus-page-title-banner { border-radius:0; }
     .sidebar { display:flex; flex-direction:column; gap:4px; }
     .nav-btn { background:transparent; border:1px solid transparent; color:var(--text-secondary); padding:8px 12px; text-align:left; font-family:inherit; font-size:0.82rem; font-weight:500; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.25s ease; }
     .nav-btn:hover { background:rgba(184,148,42,0.07); color:var(--text-primary); border-color:var(--border-gold); }
@@ -132,11 +136,12 @@
     /* Column widths for main active table */
     #excel-table th:nth-child(1), #excel-table td:nth-child(1) { width:54px; text-align:center; }
     #excel-table th:nth-child(2), #excel-table td:nth-child(2) { width:160px; }
-    #excel-table th:nth-child(3), #excel-table td:nth-child(3) { width:auto; min-width:240px; }
-    #excel-table th:nth-child(4), #excel-table td:nth-child(4) { width:165px; }
-    #excel-table th:nth-child(5), #excel-table td:nth-child(5) { width:115px; text-align:center; }
-    #excel-table th:nth-child(6), #excel-table td:nth-child(6) { width:130px; text-align:center; }
-    #excel-table th:nth-child(7), #excel-table td:nth-child(7) { width:115px; text-align:center; }
+    #excel-table th:nth-child(3), #excel-table td:nth-child(3) { width:auto; min-width:220px; }
+    #excel-table th:nth-child(4), #excel-table td:nth-child(4) { width:78px; text-align:center; }
+    #excel-table th:nth-child(5), #excel-table td:nth-child(5) { width:155px; }
+    #excel-table th:nth-child(6), #excel-table td:nth-child(6) { width:115px; text-align:center; }
+    #excel-table th:nth-child(7), #excel-table td:nth-child(7) { width:125px; text-align:center; }
+    #excel-table th:nth-child(8), #excel-table td:nth-child(8) { width:115px; text-align:center; }
     /* Column widths for archive table */
     #archive-table th:nth-child(1), #archive-table td:nth-child(1) { width:54px; text-align:center; }
     #archive-table th:nth-child(2), #archive-table td:nth-child(2) { width:160px; }
@@ -776,6 +781,7 @@
                 <th onclick="sortTable('bookingNumber')" class="text-center">#</th>
                 <th onclick="sortTable('name')">Client</th>
                 <th onclick="sortTable('datetime')">Trip &amp; Destination</th>
+                <th onclick="sortTable('passengers')" class="text-center">Clients</th>
                 <th class="hide-mobile">Car · Driver</th>
                 <th onclick="sortTable('price')" class="text-center">Price / Payment</th>
                 <th class="text-center">Status</th>
@@ -795,7 +801,10 @@
         <div class="panel" style="padding:0; overflow:hidden; border:1px solid #C5D1E0; border-radius:8px; width:100%; min-height:85vh;">
           <!-- Top Alpinbus title banner -->
           <div class="alpinbus-page-title-banner">
-            <h2 id="alpinbus-day-title">Transfer calendar for Sun 09 Aug 2026</h2>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button type="button" class="alpinbus-print-btn" onclick="switchTab('excel-tab',document.getElementById('nav-excel'))">← Menu</button>
+              <h2 id="alpinbus-day-title">Transfer calendar for Sun 09 Aug 2026</h2>
+            </div>
             <button type="button" class="alpinbus-print-btn" onclick="window.print()">Print timetable</button>
           </div>
 
@@ -921,11 +930,6 @@
                 <div class="alpinbus-form-row">
                   <label>To:</label>
                   <div class="autocomplete-wrap"><input type="text" id="m-dropoff" autocomplete="off" required><div class="autocomplete-dropdown" id="ac-m-dropoff"></div></div>
-                </div>
-                <div class="alpinbus-form-row" style="align-items:flex-start;"><label>Address:</label><textarea id="m-addressDetail" rows="1"></textarea></div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;">
-                  <div class="alpinbus-form-row" style="margin-bottom:0;"><label>Flight #:</label><input type="text" id="m-flightInfo" placeholder="SK2795"></div>
-                  <div class="alpinbus-form-row" style="margin-bottom:0;grid-template-columns:55px 1fr;"><label>From:</label><input type="text" id="m-flyingFrom"></div>
                 </div>
                 <div class="alpinbus-form-row" style="margin-bottom:7px;"><label>Date &amp; Time:</label><input type="datetime-local" id="m-datetime" required></div>
 
@@ -1129,7 +1133,7 @@
       <div id="settings-tab" class="tab-content">
         <!-- Vehicles -->
         <div class="panel">
-          <div class="panel-title panel-title-gold">🚗 <span data-i18n="set_vehicles">Vehicles</span></div>
+          <div class="panel-title panel-title-gold"><span data-i18n="set_vehicles">Vehicles</span></div>
           <div class="settings-list" id="settings-vehicles-list"></div>
           <div class="settings-add-row">
             <div class="form-group"><label data-i18n="set_vname">Vehicle Name</label><input id="new-vehicle-name" placeholder="Mercedes V-Class #3"></div>
@@ -1915,15 +1919,20 @@ function migrateBookings(arr) {
   });
   return changed;
 }
-function autoCompleteTrips() {
-  const now=new Date(); let count=0;
+function autoCompleteTrips(skipPush=false) {
+  const now=new Date(); let count=0; const changed=[];
   bookings.forEach(b=>{
     if(b.status==='Confirmed'&&b.datetime){
       const trip=new Date(b.datetime);
-      if(trip<new Date(now.getTime()-2*60*60*1000)){b.status='Completed';b.updated_at=new Date().toISOString();pushToCloud(b);count++;}
+      if(trip<new Date(now.getTime()-2*60*60*1000)){b.status='Completed';b.updated_at=new Date().toISOString();changed.push(b);count++;}
     }
   });
-  if(count>0){localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings));showToast(`✈️ ${count} trip${count>1?'s':''} auto-completed`);}
+  if(count>0){
+    localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings));
+    if(!skipPush) uploadBookingsBatch(changed, true);
+    showToast(`✈️ ${count} trip${count>1?'s':''} auto-completed`);
+  }
+  return changed;
 }
 function renumberBookingsChronologically(silent = false) {
   if (!bookings || !bookings.length) return;
@@ -2047,67 +2056,147 @@ function setSyncIndicator(st,txt) {
 }
 
 // ═══════════════════════════════════════════════════
-// SYNC
+// SYNC (retry-safe, serialized list union, archive-safe)
 // ═══════════════════════════════════════════════════
-function saveBookingToCloud(b) {
-  b.updated_at = new Date().toISOString();
-  if(!b.id) b.id=Date.now()+'_'+Math.random().toString(36).slice(2,9);
-  const jsonStr = JSON.stringify(b);
-  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
-  const safeB64 = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const chunkSize = 120;
-  let chunks = [];
-  for (let i = 0; i < safeB64.length; i += chunkSize) {
-    chunks.push(safeB64.substring(i, i + chunkSize));
+let isSyncing = false;
+let listWriteChain = Promise.resolve();
+
+function kvGet(keyName, retries=2) {
+  const url = `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/${keyName}`;
+  return fetch(url, { cache: 'no-store' })
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .catch(err => {
+      if (retries > 0) {
+        return new Promise(res => setTimeout(res, 400 * (3 - retries))).then(() => kvGet(keyName, retries - 1));
+      }
+      throw err;
+    });
+}
+
+function kvSet(keyName, value, retries=2) {
+  const url = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/${keyName}/${value}`;
+  return fetch(url, { method: 'POST', headers: { 'Content-Length': '0' } })
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    })
+    .catch(err => {
+      if (retries > 0) {
+        return new Promise(res => setTimeout(res, 450 * (3 - retries))).then(() => kvSet(keyName, value, retries - 1));
+      }
+      return false;
+    });
+}
+
+function queueListUpdate(keyName, addIds, removeIds=[]) {
+  listWriteChain = listWriteChain.then(async () => {
+    const cloudList = await fetchListFromCloud(keyName);
+    const removeSet = new Set((removeIds || []).filter(Boolean));
+    const merged = [...new Set([...(cloudList || []), ...(addIds || [])].filter(id => id && id !== '[object Object]' && !removeSet.has(id)))];
+    if (merged.length !== cloudList.length || merged.some((id, i) => id !== cloudList[i])) {
+      await saveListToCloud(keyName, merged);
+    }
+    return merged;
+  }).catch(() => []);
+  return listWriteChain;
+}
+
+async function uploadBookingsBatch(list, touchUpdatedAt=false) {
+  const items = (list || []).filter(b => b && b.id);
+  if (!items.length) return [];
+  const uploadedIds = [];
+  const batchSize = 2;
+  for (let i = 0; i < items.length; i += batchSize) {
+    const slice = items.slice(i, i + batchSize);
+    const results = await Promise.all(slice.map(b => saveBookingToCloud(b, touchUpdatedAt)));
+    results.forEach((ok, idx) => { if (ok) uploadedIds.push(slice[idx].id); });
   }
-  let promises = chunks.map((chunk, i) =>
-    fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/vtransfer_winter_b_${b.id}_c${i}/${chunk}`, { method: 'POST', headers: { 'Content-Length': '0' } }).catch(()=>{})
-  );
-  promises.push(fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/vtransfer_winter_b_${b.id}_len/${chunks.length}`, { method: 'POST', headers: { 'Content-Length': '0' } }).catch(()=>{}));
-  return Promise.all(promises);
+  if (uploadedIds.length) {
+    await queueListUpdate(listKey, uploadedIds, getDeletedBookingIds());
+  }
+  return uploadedIds;
+}
+
+async function uploadExpensesBatch(list, touchUpdatedAt=false) {
+  const items = (list || []).filter(e => e && e.id);
+  if (!items.length) return [];
+  const uploadedIds = [];
+  const batchSize = 2;
+  for (let i = 0; i < items.length; i += batchSize) {
+    const slice = items.slice(i, i + batchSize);
+    const results = await Promise.all(slice.map(e => saveExpenseToCloud(e, touchUpdatedAt)));
+    results.forEach((ok, idx) => { if (ok) uploadedIds.push(slice[idx].id); });
+  }
+  if (uploadedIds.length) {
+    await queueListUpdate(expListKey, uploadedIds, getDeletedExpenseIds());
+  }
+  return uploadedIds;
+}
+
+async function saveBookingToCloud(b, touchUpdatedAt=true) {
+  if (touchUpdatedAt || !b.updated_at) b.updated_at = new Date().toISOString();
+  if(!b.id) b.id=Date.now()+'_'+Math.random().toString(36).slice(2,9);
+  try {
+    const jsonStr = JSON.stringify(b);
+    const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+    const safeB64 = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const chunkSize = 120;
+    const chunks = [];
+    for (let i = 0; i < safeB64.length; i += chunkSize) {
+      chunks.push(safeB64.substring(i, i + chunkSize));
+    }
+    // Write all chunks FIRST, then _len only if all chunks succeeded
+    const chunkResults = await Promise.all(chunks.map((chunk, i) => kvSet(`vtransfer_winter_b_${b.id}_c${i}`, chunk)));
+    if (chunkResults.some(ok => !ok)) return false;
+    return await kvSet(`vtransfer_winter_b_${b.id}_len`, chunks.length);
+  } catch(e) { return false; }
 }
 
 // ═══════════════════════════════════════════════════
 // CHUNKED LIST SYNC HELPERS (bypasses IIS URL length limits)
 // ═══════════════════════════════════════════════════
-function saveListToCloud(keyName, listArray) {
+async function saveListToCloud(keyName, listArray) {
   const cleanList = [...new Set((listArray||[]).filter(id => id && id !== '[object Object]'))];
   const str = cleanList.join(',');
-  // 1. Send single key for short lists (backward compatibility)
-  if (str.length < 1200) {
-    fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/${keyName}/${encodeURIComponent(str)}`, { method: 'POST', headers: { 'Content-Length': '0' } }).catch(() => {});
-  }
-  // 2. Base64 chunked key (unlimited length, safe short URLs)
   try {
     const b64 = btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const chunkSize = 180;
-    let chunks = [];
+    const chunks = [];
     for (let i = 0; i < b64.length; i += chunkSize) chunks.push(b64.substring(i, i + chunkSize));
-    let promises = chunks.map((c, i) =>
-      fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/${keyName}_c${i}/${c}`, { method: 'POST', headers: { 'Content-Length': '0' } }).catch(() => {})
-    );
-    promises.push(fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/${keyName}_len/${chunks.length}`, { method: 'POST', headers: { 'Content-Length': '0' } }).catch(() => {}));
-    return Promise.all(promises);
-  } catch(e) { return Promise.resolve(); }
+    // Write all chunks FIRST, then _len only if every chunk succeeded
+    const chunkResults = await Promise.all(chunks.map((c, i) => kvSet(`${keyName}_c${i}`, c)));
+    if (chunkResults.some(ok => !ok)) return false;
+    const lenOk = await kvSet(`${keyName}_len`, chunks.length);
+    if (str.length < 1200) {
+      kvSet(keyName, encodeURIComponent(str)).catch(() => {});
+    }
+    return lenOk;
+  } catch(e) { return false; }
 }
 
 function fetchListFromCloud(keyName) {
-  return fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/${keyName}_len`)
-    .then(r => r.json()).then(lenDs => {
+  return kvGet(`${keyName}_len`)
+    .then(lenDs => {
       if (lenDs && typeof lenDs === 'string') {
         const numChunks = parseInt(lenDs.replace(/^"+|"+$/g, '').trim()) || 0;
         if (numChunks > 0) {
           return Promise.all(Array.from({ length: numChunks }, (_, i) =>
-            fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/${keyName}_c${i}`)
-              .then(r => r.json()).then(cd => typeof cd === 'string' ? cd.replace(/^"+|"+$/g, '').trim() : '').catch(() => '')
+            kvGet(`${keyName}_c${i}`)
+              .then(cd => typeof cd === 'string' ? cd.replace(/^"+|"+$/g, '').trim() : '')
+              .catch(() => '')
           )).then(chunks => {
+            if (chunks.some(c => !c)) return fetchFallbackList(keyName);
             const b64 = chunks.join('').replace(/-/g, '+').replace(/_/g, '/');
-            if (!b64) return [];
+            if (!b64) return fetchFallbackList(keyName);
             const pad = b64.length % 4 ? '='.repeat(4 - b64.length % 4) : '';
             try {
               const raw = decodeURIComponent(escape(atob(b64 + pad)));
-              return raw.split(',').filter(id => id && id !== '[object Object]');
-            } catch(e) { return []; }
+              const ids = raw.split(',').filter(id => id && id !== '[object Object]');
+              return ids.length ? ids : fetchFallbackList(keyName);
+            } catch(e) { return fetchFallbackList(keyName); }
           });
         }
       }
@@ -2116,8 +2205,8 @@ function fetchListFromCloud(keyName) {
 }
 
 function fetchFallbackList(keyName) {
-  return fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/${keyName}`)
-    .then(r => r.json()).then(ls => {
+  return kvGet(keyName)
+    .then(ls => {
       if (typeof ls === 'string') {
         const cl = ls.replace(/^"+|"+$/g, '').trim();
         if (cl && cl !== 'EMPTY' && cl !== 'NONE') return cl.split(',').filter(id => id && id !== '[object Object]');
@@ -2127,6 +2216,8 @@ function fetchFallbackList(keyName) {
 }
 
 function syncNow(silent=false) {
+  if (isSyncing) return;
+  isSyncing = true;
   setSyncIndicator('pending','Syncing...');
   Promise.all([
     fetchListFromCloud(listKey),
@@ -2149,8 +2240,8 @@ function syncNow(silent=false) {
     expenses = expenses.filter(e => e && e.id && !allDelE.includes(e.id));
 
     // Fetch settings
-    const settingsFetch = fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_settings_cfg`)
-      .then(r=>r.json()).then(sd=>{
+    const settingsFetch = kvGet('vtransfer_winter_settings_cfg')
+      .then(sd=>{
         if(!sd || typeof sd !== 'string')return;
         const sc=sd.replace(/^"+|"+$/g,'').trim();
         if(!sc)return;
@@ -2163,59 +2254,102 @@ function syncNow(silent=false) {
     const bookingFetches = activeBIds.length ? Promise.all(activeBIds.map(id => fetchBookingById(id))) : Promise.resolve([]);
     const expFetches = activeEIds.length ? Promise.all(activeEIds.map(id => fetchExpenseById(id))) : Promise.resolve([]);
 
-    Promise.all([bookingFetches, expFetches, settingsFetch]).then(([cb, ce]) => {
-      // Merge bookings
-      const vb = cb.filter(b=>b!==null && b.id && !allDelB.includes(b.id)); let merged=[...bookings], updated=0, maxN=nextNum-1;
-      vb.forEach(cb => {
-        if(cb.bookingNumber>maxN) maxN=cb.bookingNumber;
-        const li = merged.findIndex(lb=>lb.id===cb.id);
-        if(li>=0){const lt=new Date(merged[li].updated_at||merged[li].created_at).getTime(),ct=new Date(cb.updated_at||cb.created_at).getTime();if(ct>lt){merged[li]=cb;updated++;}else if(lt>ct)pushToCloud(merged[li]);}
-        else{merged.push(cb);updated++;}
+    return Promise.all([bookingFetches, expFetches, settingsFetch]).then(async ([cb, ce]) => {
+      // Merge bookings (never delete local records unless explicitly in allDelB)
+      const vb = cb.filter(b=>b!==null && b.id && !allDelB.includes(b.id));
+      let merged=[...bookings], updated=0, maxN=nextNum-1;
+      const toUploadB = [];
+      const toUploadBSet = new Set();
+      const queueUploadB = b => { if (b && b.id && !allDelB.includes(b.id) && !toUploadBSet.has(b.id)) { toUploadBSet.add(b.id); toUploadB.push(b); } };
+
+      vb.forEach(cbItem => {
+        if(cbItem.bookingNumber>maxN) maxN=cbItem.bookingNumber;
+        const li = merged.findIndex(lb=>lb.id===cbItem.id);
+        if(li>=0){
+          const lt=new Date(merged[li].updated_at||merged[li].created_at||0).getTime();
+          const ct=new Date(cbItem.updated_at||cbItem.created_at||0).getTime();
+          if(ct>lt){merged[li]=cbItem;updated++;}
+          else if(lt>ct){queueUploadB(merged[li]);}
+        } else {
+          merged.push(cbItem);updated++;
+        }
       });
-      // Auto-upload any local bookings not present in cloud list activeBIds (only if not deleted)
+      // Upload ALL local bookings (including archive/completed) not present in cloud list activeBIds
       bookings.forEach(lb => {
-        if (lb && lb.id && !activeBIds.includes(lb.id) && !allDelB.includes(lb.id)) pushToCloud(lb);
+        if (lb && lb.id && !activeBIds.includes(lb.id) && !allDelB.includes(lb.id)) queueUploadB(lb);
       });
-      bookings = merged.filter(b => b && b.id && !allDelB.includes(b.id)); migrateBookings(bookings);
+      bookings = merged.filter(b => b && b.id && !allDelB.includes(b.id));
+      migrateBookings(bookings);
       if(maxN>=nextNum){nextNum=maxN+1;localStorage.setItem(COUNTER_KEY,nextNum);}
       localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings));
+
       // Merge expenses
-      const ve = ce.filter(e=>e!==null && e.id && !allDelE.includes(e.id)); let mergedE=[...expenses];
-      ve.forEach(ce=>{const li=mergedE.findIndex(le=>le.id===ce.id);if(li>=0){const lt=new Date(mergedE[li].updated_at||mergedE[li].created_at).getTime(),ct=new Date(ce.updated_at||ce.created_at).getTime();if(ct>lt){mergedE[li]=ce;}else pushExpenseToCloud(mergedE[li]);}else mergedE.push(ce);});
-      expenses.forEach(le => {
-        if (le && le.id && !activeEIds.includes(le.id) && !allDelE.includes(le.id)) pushExpenseToCloud(le);
+      const ve = ce.filter(e=>e!==null && e.id && !allDelE.includes(e.id));
+      let mergedE=[...expenses];
+      const toUploadE = [];
+      const toUploadESet = new Set();
+      const queueUploadE = e => { if (e && e.id && !allDelE.includes(e.id) && !toUploadESet.has(e.id)) { toUploadESet.add(e.id); toUploadE.push(e); } };
+
+      ve.forEach(ceItem=>{
+        const li=mergedE.findIndex(le=>le.id===ceItem.id);
+        if(li>=0){
+          const lt=new Date(mergedE[li].updated_at||mergedE[li].created_at||0).getTime();
+          const ct=new Date(ceItem.updated_at||ceItem.created_at||0).getTime();
+          if(ct>lt){mergedE[li]=ceItem;}
+          else if(lt>ct){queueUploadE(mergedE[li]);}
+        } else mergedE.push(ceItem);
       });
-      expenses = mergedE.filter(e => e && e.id && !allDelE.includes(e.id)); localStorage.setItem('vtransfer_winter_expenses',JSON.stringify(expenses));
-      autoCompleteTrips();
+      expenses.forEach(le => {
+        if (le && le.id && !activeEIds.includes(le.id) && !allDelE.includes(le.id)) queueUploadE(le);
+      });
+      expenses = mergedE.filter(e => e && e.id && !allDelE.includes(e.id));
+      localStorage.setItem('vtransfer_winter_expenses',JSON.stringify(expenses));
+
+      // Auto-complete past confirmed trips and include them in the same serialized upload batch
+      const newlyCompleted = autoCompleteTrips(true);
+      newlyCompleted.forEach(queueUploadB);
+
       renderAll();
+
+      // Upload missing/newer items sequentially in small batches, then union IDs into cloud list
+      if (toUploadB.length) await uploadBookingsBatch(toUploadB, false);
+      if (toUploadE.length) await uploadExpensesBatch(toUploadE, false);
+
       const now=new Date(),ts=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
       setSyncIndicator('online',`Synced ${ts}`);
-      if(!silent&&updated>0)showToast(`☁️ Synced (${updated} update${updated>1?'s':''})`);
+      if(!silent&&(updated>0||toUploadB.length>0||toUploadE.length>0)){
+        showToast(`☁️ Synced (${updated} down, ${toUploadB.length+toUploadE.length} up)`);
+      } else if(!silent){
+        showToast('✓ Already fully synced');
+      }
     });
-  }).catch(()=>setSyncIndicator('offline','No network'));
+  }).catch(()=>setSyncIndicator('offline','No network')).finally(()=>{ isSyncing = false; });
 }
 
 function fetchBookingById(id) {
   const allDelB = getDeletedBookingIds();
   if (allDelB.includes(id)) return Promise.resolve(null);
-  return fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_b_${id}`)
-    .then(r=>r.json()).then(ds=>{
-      if(ds && typeof ds === 'string'){const cj=ds.replace(/^"+|"+$/g,'').trim();if(cj&&cj!=='null'&&cj!=='undefined'&&cj.length>2&&!cj.includes('Message')){try{return JSON.parse(decodeURIComponent(cj));}catch(e){try{return JSON.parse(cj);}catch(e2){}}}}
-      return fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_b_${id}_len`)
-        .then(r=>r.json()).then(lenDs=>{
-          if(!lenDs || typeof lenDs !== 'string')return null;
-          const numChunks=parseInt(lenDs.replace(/^"+|"+$/g,'').trim())||0;
-          if(!numChunks)return null;
+  return kvGet(`vtransfer_winter_b_${id}_len`)
+    .then(lenDs=>{
+      if(lenDs && typeof lenDs === 'string'){
+        const numChunks=parseInt(lenDs.replace(/^"+|"+$/g,'').trim())||0;
+        if(numChunks>0){
           return Promise.all(Array.from({length:numChunks},(_,i)=>
-            fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_b_${id}_c${i}`)
-              .then(r=>r.json()).then(cd=>typeof cd === 'string'?cd.replace(/^"+|"+$/g,'').trim():'').catch(()=>'')
+            kvGet(`vtransfer_winter_b_${id}_c${i}`)
+              .then(cd=>typeof cd === 'string'?cd.replace(/^"+|"+$/g,'').trim():'').catch(()=>'')
           )).then(chunks=>{
+            if(chunks.some(c=>!c)) return null;
             const b64=chunks.join('').replace(/-/g,'+').replace(/_/g,'/');
             if(!b64)return null;
             const pad=b64.length%4?'='.repeat(4-b64.length%4):'';
             try{const p=JSON.parse(decodeURIComponent(escape(atob(b64+pad))));if(!p)return null;if(!p.paymentStatus)p.paymentStatus='Unpaid';if(!p.status)p.status='Pending';if(!p.updated_at)p.updated_at=p.created_at||new Date().toISOString();return p;}catch(e){return null;}
           });
-        }).catch(()=>null);
+        }
+      }
+      return kvGet(`vtransfer_winter_b_${id}`).then(ds=>{
+        if(ds && typeof ds === 'string'){const cj=ds.replace(/^"+|"+$/g,'').trim();if(cj&&cj!=='null'&&cj!=='undefined'&&cj.length>2&&!cj.includes('Message')){try{return JSON.parse(decodeURIComponent(cj));}catch(e){try{return JSON.parse(cj);}catch(e2){}}}}
+        return null;
+      }).catch(()=>null);
     }).catch(()=>null);
 }
 
@@ -2223,47 +2357,42 @@ function pushToCloud(b) {
   if (!b || !b.id) return;
   const delB = getDeletedBookingIds();
   if (delB.includes(b.id)) return;
-  saveBookingToCloud(b).then(() => {
-    fetchListFromCloud(listKey).then(list => {
-      if (!list.includes(b.id)) {
-        list.push(b.id);
-        if (list.length > 500) list = list.slice(-500);
-        saveListToCloud(listKey, list);
-      }
-    });
+  saveBookingToCloud(b, true).then(ok => {
+    if (ok) queueListUpdate(listKey, [b.id], getDeletedBookingIds());
   }).catch(() => {});
 }
 
 // Save one expense to cloud using safe Base64 chunking (same as bookings)
 // IIS rejects encodeURIComponent(JSON) in URL paths — use b64 instead
-function saveExpenseToCloud(exp) {
-  exp.updated_at = new Date().toISOString();
+async function saveExpenseToCloud(exp, touchUpdatedAt=true) {
+  if (touchUpdatedAt || !exp.updated_at) exp.updated_at = new Date().toISOString();
   if(!exp.id) exp.id = Date.now()+'_e_'+Math.random().toString(36).slice(2,7);
-  const jsonStr = JSON.stringify(exp);
-  const b64 = btoa(unescape(encodeURIComponent(jsonStr))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const chunkSize = 120;
-  let chunks = [];
-  for(let i=0; i<b64.length; i+=chunkSize) chunks.push(b64.substring(i,i+chunkSize));
-  let promises = chunks.map((chunk,i) =>
-    fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/vtransfer_winter_e_${exp.id}_c${i}/${chunk}`,{method:'POST',headers:{'Content-Length':'0'}}).catch(()=>{})
-  );
-  promises.push(fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/vtransfer_winter_e_${exp.id}_len/${chunks.length}`,{method:'POST',headers:{'Content-Length':'0'}}).catch(()=>{}));
-  return Promise.all(promises);
+  try {
+    const jsonStr = JSON.stringify(exp);
+    const b64 = btoa(unescape(encodeURIComponent(jsonStr))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const chunkSize = 120;
+    const chunks = [];
+    for(let i=0; i<b64.length; i+=chunkSize) chunks.push(b64.substring(i,i+chunkSize));
+    const chunkResults = await Promise.all(chunks.map((chunk,i) => kvSet(`vtransfer_winter_e_${exp.id}_c${i}`, chunk)));
+    if (chunkResults.some(ok => !ok)) return false;
+    return await kvSet(`vtransfer_winter_e_${exp.id}_len`, chunks.length);
+  } catch(e) { return false; }
 }
 
 // Fetch one expense from cloud by ID
 function fetchExpenseById(id) {
   const allDelE = getDeletedExpenseIds();
   if (allDelE.includes(id)) return Promise.resolve(null);
-  return fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_e_${id}_len`)
-    .then(r=>r.json()).then(lenDs=>{
+  return kvGet(`vtransfer_winter_e_${id}_len`)
+    .then(lenDs=>{
       if(!lenDs || typeof lenDs !== 'string') return null;
       const numChunks = parseInt(lenDs.replace(/^"+|"+ *$/g,'').trim()) || 0;
       if(!numChunks) return null;
       return Promise.all(Array.from({length:numChunks},(_,i)=>
-        fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/vtransfer_winter_e_${id}_c${i}`)
-          .then(r=>r.json()).then(cd=>typeof cd==='string'?cd.replace(/^"+|"+ *$/g,'').trim():'').catch(()=>'')
+        kvGet(`vtransfer_winter_e_${id}_c${i}`)
+          .then(cd=>typeof cd==='string'?cd.replace(/^"+|"+ *$/g,'').trim():'').catch(()=>'')
       )).then(chunks=>{
+        if(chunks.some(c=>!c)) return null;
         const b64=chunks.join('').replace(/-/g,'+').replace(/_/g,'/');
         if(!b64) return null;
         const pad=b64.length%4?'='.repeat(4-b64.length%4):'';
@@ -2282,13 +2411,8 @@ function pushExpenseToCloud(exp) {
   if(!exp.id) exp.id = Date.now()+'_e_'+Math.random().toString(36).slice(2,7);
   const delE = getDeletedExpenseIds();
   if (delE.includes(exp.id)) return;
-  saveExpenseToCloud(exp).then(()=>{
-    fetchListFromCloud(expListKey).then(list => {
-      if(!list.includes(exp.id)){
-        list.push(exp.id);
-        saveListToCloud(expListKey, list);
-      }
-    });
+  saveExpenseToCloud(exp, true).then(ok=>{
+    if (ok) queueListUpdate(expListKey, [exp.id], getDeletedExpenseIds());
   }).catch(()=>{});
 }
 
@@ -2299,23 +2423,15 @@ function pushAllToCloud(skipConfirm = false) {
   }
   if(!skipConfirm && !confirm(`Push ALL local data (${bookings.length} bookings, ${expenses.length} expenses) to cloud?`)) return;
   setSyncIndicator('pending','Uploading...');
-  
-  // Save all bookings and expenses in parallel using safe Base64 chunking
-  const bPromises = bookings.map(b => saveBookingToCloud(b).catch(err => console.warn('Booking push error:', err)));
-  const ePromises = expenses.map(e => saveExpenseToCloud(e).catch(err => console.warn('Expense push error:', err)));
-
-  // Update chunked ID lists in cloud
-  const bIds = bookings.map(b => b.id).filter(Boolean);
-  const eIds = expenses.map(e => e.id).filter(Boolean);
-  const listPromise = saveListToCloud(listKey, bIds);
-  const expListPromise = eIds.length ? saveListToCloud(expListKey, eIds) : Promise.resolve();
-
-  Promise.all([...bPromises, ...ePromises, listPromise, expListPromise])
-    .then(() => {
+  Promise.all([
+    uploadBookingsBatch(bookings, false),
+    uploadExpensesBatch(expenses, false)
+  ])
+    .then(([bIds, eIds]) => {
       pushSettingsToCloud();
       const now = new Date(), ts = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
       setSyncIndicator('online', `Pushed ${ts}`);
-      showToast(`✅ Pushed ${bookings.length} bookings & ${expenses.length} expenses to cloud!`);
+      showToast(`✅ Pushed ${bIds.length} bookings & ${eIds.length} expenses to cloud!`);
     })
     .catch(err => {
       console.error('Push error:', err);
@@ -2325,71 +2441,11 @@ function pushAllToCloud(skipConfirm = false) {
 }
 
 function fullSyncFromCloud(silent=false) {
-  setSyncIndicator('pending','Full sync...');
-  if(!silent) showToast('⬇️ Downloading all data from cloud...');
-  // Fetch BOTH booking and expense ID lists in parallel
-  Promise.all([
-    fetchListFromCloud(listKey),
-    fetchListFromCloud(expListKey),
-    fetchListFromCloud(delListKey),
-    fetchListFromCloud(expDelListKey)
-  ]).then(([bIds, eIds, cloudDelB, cloudDelE]) => {
-    const localDelB = getDeletedBookingIds();
-    const allDelB = [...new Set([...localDelB, ...(cloudDelB||[])])];
-    localStorage.setItem('vtransfer_winter_deleted_booking_ids', JSON.stringify(allDelB));
-
-    const localDelE = getDeletedExpenseIds();
-    const allDelE = [...new Set([...localDelE, ...(cloudDelE||[])])];
-    localStorage.setItem('vtransfer_winter_deleted_expense_ids', JSON.stringify(allDelE));
-
-    bookings = bookings.filter(b => b && b.id && !allDelB.includes(b.id));
-    expenses = expenses.filter(e => e && e.id && !allDelE.includes(e.id));
-
-    const activeBIds = (bIds||[]).filter(id => id && !allDelB.includes(id));
-    const activeEIds = (eIds||[]).filter(id => id && !allDelE.includes(id));
-
-    const missingB = activeBIds.filter(id => id && !bookings.find(b => b.id === id));
-    const missingE = activeEIds.filter(id => id && !expenses.find(e => e.id === id));
-    if(!missingB.length && !missingE.length){
-      localStorage.setItem('vtransfer_winter_bookings', JSON.stringify(bookings));
-      localStorage.setItem('vtransfer_winter_expenses', JSON.stringify(expenses));
-      renderAll();
-      updateAnalytics();
-      setSyncIndicator('online','Synced ✓');
-      if(!silent) showToast('✓ Already fully synced — no new data');
-      return;
-    }
-    Promise.all([
-      missingB.length ? Promise.all(missingB.map(id => fetchBookingById(id))) : Promise.resolve([]),
-      missingE.length ? Promise.all(missingE.map(id => fetchExpenseById(id))) : Promise.resolve([])
-    ]).then(([bResults, eResults]) => {
-      let addedB = 0, addedE = 0;
-      bResults.filter(b => b !== null && b.id && !allDelB.includes(b.id)).forEach(cb => {
-        if(!bookings.find(lb => lb.id === cb.id)){ bookings.push(cb); addedB++; }
-      });
-      eResults.filter(e => e !== null && e.id && !allDelE.includes(e.id)).forEach(ce => {
-        if(!expenses.find(le => le.id === ce.id)){ expenses.push(ce); addedE++; }
-      });
-      migrateBookings(bookings);
-      localStorage.setItem('vtransfer_winter_bookings', JSON.stringify(bookings));
-      localStorage.setItem('vtransfer_winter_expenses', JSON.stringify(expenses));
-      renderAll();
-      updateAnalytics();
-      const now = new Date(), ts = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
-      setSyncIndicator('online', `Synced ${ts}`);
-      if(!silent) showToast(`✅ Full sync — ${addedB} booking${addedB!==1?'s':''} + ${addedE} expense${addedE!==1?'s':''} downloaded`);
-      else if(addedB>0||addedE>0) showToast(`☁️ Synced ${addedB+addedE} new item${addedB+addedE>1?'s':''}`);
-    });
-  }).catch(() => { setSyncIndicator('offline','Sync failed'); if(!silent) showToast('Full sync failed — check network', false); });
+  syncNow(silent);
 }
 function startAutoSync() {
   if(autoSyncTimer)clearInterval(autoSyncTimer);
-  autoSyncTimer=setInterval(()=>syncNow(true),10000);
-  // Auto-push heartbeat every 60s — pushes all bookings + expenses silently
-  setInterval(()=>{
-    bookings.forEach(b=>{ if(b&&b.id) pushToCloud(b); });
-    expenses.forEach(e=>{ if(e&&e.id) pushExpenseToCloud(e); });
-  },60000);
+  autoSyncTimer=setInterval(()=>syncNow(true),15000);
 }
 
 // ═══════════════════════════════════════════════════
@@ -2401,8 +2457,10 @@ function switchTab(tabId,btn) {
   document.getElementById(tabId).classList.add('active');
   if(btn)btn.classList.add('active');
   const mainEl=document.querySelector('main');
-  // Calendar uses same sidebar layout as other tabs — no full-width override needed
-  if(mainEl) mainEl.classList.remove('full-width-layout');
+  if(mainEl){
+    if(tabId==='calendar-tab') mainEl.classList.add('full-width-layout');
+    else mainEl.classList.remove('full-width-layout');
+  }
   const tabToMnav={'excel-tab':'mnav-excel','calendar-tab':'mnav-calendar','add-tab':'mnav-add','expenses-tab':'mnav-expenses','analytics-tab':'mnav-analytics','settings-tab':'mnav-settings'};
   if(tabToMnav[tabId]&&document.getElementById(tabToMnav[tabId]))setMobileNav(tabToMnav[tabId]);
   if(tabId==='calendar-tab')renderCalendar();
@@ -2442,7 +2500,7 @@ function renderTable() {
     const mDate=!fDate||(b.datetime||'').startsWith(fDate);
     return ms&&mSt&&mPay&&mCar&&mDrv&&mDate;
   });
-  filtered.sort((a,b)=>{let va=a[sort.col]||'',vb=b[sort.col]||'';if(sort.col==='price'||sort.col==='bookingNumber'){va=parseFloat(va)||0;vb=parseFloat(vb)||0;}return sort.asc?(va<vb?-1:va>vb?1:0):(va<vb?1:va>vb?-1:0);});
+  filtered.sort((a,b)=>{let va=a[sort.col]||'',vb=b[sort.col]||'';if(sort.col==='price'||sort.col==='bookingNumber'||sort.col==='passengers'){va=parseFloat(va)||0;vb=parseFloat(vb)||0;}return sort.asc?(va<vb?-1:va>vb?1:0):(va<vb?1:va>vb?-1:0);});
   tbody.innerHTML='';
   if(mCards)mCards.innerHTML='';
   if(!filtered.length){noData.style.display='block';return;}noData.style.display='none';
@@ -2470,7 +2528,7 @@ function buildRow(b,archived) {
   const notBadge=b.notified?`<span class="notified-dot" title="Client notified"></span>`:'';
   const dateStr=fmtDateCompact(b.datetime);
   const displayPrice=(b.price!==undefined && b.price!==null && !isNaN(b.price)) ? b.price : 0;
-  const carDriver=[b.car?`<span style="color:var(--gold);font-weight:600;font-size:0.78rem">🚗 ${esc(b.car)}</span>`:'',b.driver?`<span style="font-size:0.76rem;color:var(--text-muted)">👤 ${esc(b.driver)}</span>`:''].filter(Boolean).join('<br>');
+  const carDriver=[b.car?`<span style="color:var(--gold);font-weight:600;font-size:0.78rem">${esc(b.car)}</span>`:'',b.driver?`<span style="font-size:0.76rem;color:var(--text-muted)">👤 ${esc(b.driver)}</span>`:''].filter(Boolean).join('<br>');
 
   if(!archived){
     tr.innerHTML=`
@@ -2487,6 +2545,7 @@ function buildRow(b,archived) {
           <div class="route-leg"><span class="route-leg-icon">🏁</span><span style="color:var(--text-primary);font-weight:500">${esc(b.dropoff||'TBD')}</span></div>
         </div>
       </td>
+      <td class="text-center" style="font-weight:700;white-space:nowrap">👥 ${b.passengers||1}</td>
       <td class="hide-mobile">${carDriver||'<span style="color:var(--text-muted);font-size:0.76rem">—</span>'}</td>
       <td class="text-center">
         <div style="font-weight:800;font-size:0.95rem">€${displayPrice}</div>
@@ -2517,6 +2576,7 @@ function buildRow(b,archived) {
           <div class="route-leg"><span class="route-leg-icon">🏁</span><span style="color:var(--text-primary);font-weight:500">${esc(b.dropoff||'TBD')}</span></div>
         </div>
       </td>
+      <td class="text-center" style="font-weight:700;white-space:nowrap">👥 ${b.passengers||1}</td>
       <td class="hide-mobile">${carDriver||'<span style="color:var(--text-muted);font-size:0.76rem">—</span>'}</td>
       <td class="text-center">
         <div style="font-weight:800;font-size:0.95rem">€${displayPrice}</div>
@@ -2531,7 +2591,7 @@ function buildRow(b,archived) {
   return tr;
 }
 function carTypeBadge(ct){
-  const map={Own:'🚗 Own',Rented:'🏠 Rented',Commission:'💸 Commission',Partner:'🤝 Partner'};
+  const map={Own:'Own',Rented:'🏠 Rented',Commission:'💸 Commission',Partner:'🤝 Partner'};
   const cls=ct?ct.toLowerCase():'own';
   return `<span class="car-type-badge ${cls}">${map[ct]||ct||'—'}</span>`;
 }
@@ -2563,7 +2623,7 @@ function buildMobileCard(b){
       <div class="m-card-route-line">🏁 ${esc(b.dropoff||'TBD')}</div>
     </div>
     <div class="m-card-meta">
-      ${b.car?`<span class="m-card-pill">🚗 ${esc(b.car)}</span>`:''}
+      ${b.car?`<span class="m-card-pill">${esc(b.car)}</span>`:''}
       ${b.driver?`<span class="m-card-pill">👤 ${esc(b.driver)}</span>`:''}
       <span class="m-card-pill">👥 ${b.passengers||1}</span>
     </div>
@@ -2663,7 +2723,7 @@ function showNotifyMenu(e,id){
   openNotifyId=id;
   menu.innerHTML=`
     <button class="notify-item wa" onclick="notifyWA('client','${id}');closeAllNotifyMenus()">📱 Client</button>
-    <button class="notify-item" style="color:var(--status-confirmed)" onclick="notifyWA('driver','${id}');closeAllNotifyMenus()">🚗 Driver</button>
+    <button class="notify-item" style="color:var(--status-confirmed)" onclick="notifyWA('driver','${id}');closeAllNotifyMenus()">Driver</button>
     <button class="notify-item" style="color:var(--status-completed)" onclick="notifyWA('logist','${id}');closeAllNotifyMenus()">📋 Logist</button>`;
   const rect=e.currentTarget.getBoundingClientRect();
   menu.style.top=(rect.bottom+window.scrollY+5)+'px';
@@ -2675,17 +2735,17 @@ function showNotifyMenu(e,id){
 function buildClientMsg(b){
   const ds=b.datetime?new Date(b.datetime).toLocaleString('fr-FR',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}):'TBD';
   const driverPart=b.driver?`\n👤 Driver: ${b.driver}`:'';
-  return `Bonjour ${b.name}! 🚗\n\nYour V-Transfer is confirmed:\n📅 ${ds}\n📍 From: ${b.pickup}\n📍 To: ${b.dropoff}\n🚘 ${b.car||''}${driverPart}${b.flightInfo?'\n✈️ '+b.flightInfo:''}\n💰 €${b.price}\n\nV-Transfer Team`;
+  return `Bonjour ${b.name}!\n\nYour V-Transfer is confirmed:\n📅 ${ds}\n📍 From: ${b.pickup}\n📍 To: ${b.dropoff}\n${b.car||''}${driverPart}${b.flightInfo?'\n✈️ '+b.flightInfo:''}\n💰 €${b.price}\n\nV-Transfer Team`;
 }
 
 function buildDriverMsg(b){
   const ds=b.datetime?new Date(b.datetime).toLocaleString('fr-FR',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}):'TBD';
-  return `🚗 TRIP #${(b.bookingNumber||0).toString().padStart(4,'0')}\n\n📅 ${ds}\n👤 Client: ${b.name}\n📞 ${b.phone||'—'}\n📍 From: ${b.pickup}\n📍 To: ${b.dropoff}\n${b.flightInfo?'✈️ '+b.flightInfo+'\n':''}👥 ${b.passengers||1} pax · 💼 ${b.luggage||0} bags\n${b.requirements&&b.requirements!=='None'?'💬 '+b.requirements:''}`;
+  return `TRIP #${(b.bookingNumber||0).toString().padStart(4,'0')}\n\n📅 ${ds}\n👤 Client: ${b.name}\n📞 ${b.phone||'—'}\n📍 From: ${b.pickup}\n📍 To: ${b.dropoff}\n${b.flightInfo?'✈️ '+b.flightInfo+'\n':''}👥 ${b.passengers||1} pax · 💼 ${b.luggage||0} bags\n${b.requirements&&b.requirements!=='None'?'💬 '+b.requirements:''}`;
 }
 
 function buildLogistMsg(b){
   const ds=b.datetime?new Date(b.datetime).toLocaleString('fr-FR',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}):'TBD';
-  return `📋 DISPATCH #${(b.bookingNumber||0).toString().padStart(4,'0')}\n\n📅 ${ds}\n👤 ${b.name} · 📞 ${b.phone||'—'}\n🚗 ${b.car||'—'} · 👤 ${b.driver||'—'}\n📍 ${b.pickup} ➝ ${b.dropoff}\n${b.flightInfo?'✈️ '+b.flightInfo+'\n':''}👥 ${b.passengers||1} pax · ${b.payoutAmount?'💸 Payout: €'+b.payoutAmount+' ('+b.payoutType+')':''}\n💰 €${b.price} (${b.paymentStatus||'Unpaid'})`;
+  return `📋 DISPATCH #${(b.bookingNumber||0).toString().padStart(4,'0')}\n\n📅 ${ds}\n👤 ${b.name} · 📞 ${b.phone||'—'}\n${b.car||'—'} · 👤 ${b.driver||'—'}\n📍 ${b.pickup} ➝ ${b.dropoff}\n${b.flightInfo?'✈️ '+b.flightInfo+'\n':''}👥 ${b.passengers||1} pax · ${b.payoutAmount?'💸 Payout: €'+b.payoutAmount+' ('+b.payoutType+')':''}\n💰 €${b.price} (${b.paymentStatus||'Unpaid'})`;
 }
 
 function notifyWA(role,id){
@@ -2860,7 +2920,7 @@ function renderWeekCal(){
   let html=`
     <div class="dispatch-month-stats">
       <div class="dispatch-stat-chip">📅 <strong>${days[0].toLocaleDateString('en-US',{day:'numeric',month:'short'})} – ${days[6].toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</strong></div>
-      <div class="dispatch-stat-chip">🚗 Total Transfers: <strong>${totalWeekTrips}</strong></div>
+      <div class="dispatch-stat-chip">Total Transfers: <strong>${totalWeekTrips}</strong></div>
       <div class="dispatch-stat-chip">💰 Week Revenue: <strong>€${totalWeekRev.toFixed(2)}</strong></div>
     </div>
     <div class="dispatch-schedule-board">`;
@@ -2898,16 +2958,16 @@ function renderWeekCal(){
       dayBookings.forEach(b=>{
         const ts=b.datetime?new Date(b.datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'TBD';
         const stClass=(b.status||'pending').toLowerCase();
-        const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'🚗';
+        const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'';
         html+=`
           <div class="dispatch-card-item ${stClass}" onclick="showCalPopup(event,'${b.id}')">
             <div class="dispatch-card-top">
-              <span class="dispatch-card-time">${icon} ${ts}</span>
+              <span class="dispatch-card-time">${icon?icon+' ':''}${ts}</span>
               <span class="dispatch-card-name">${esc(b.name||'—')}</span>
             </div>
             <div class="dispatch-card-route">🛫 ${esc(b.pickup||'—')} ➔ 🏁 ${esc(b.dropoff||'—')}</div>
             <div class="dispatch-card-meta">
-              <span>🚗 ${esc(b.car||'Unassigned')}${b.driver?` · 👤 ${esc(b.driver)}`:''}</span>
+              <span>${esc(b.car||'Unassigned')}${b.driver?` · 👤 ${esc(b.driver)}`:''}</span>
               <span style="font-weight:800;color:var(--text-primary);">€${b.price||0}</span>
             </div>
           </div>`;
@@ -2946,7 +3006,7 @@ function renderMonthCal(){
   let html=`
     <div class="dispatch-month-stats">
       <div class="dispatch-stat-chip">📅 <strong>${calDate.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong></div>
-      <div class="dispatch-stat-chip">🚗 Total Transfers: <strong>${monthBookings.length}</strong></div>
+      <div class="dispatch-stat-chip">Total Transfers: <strong>${monthBookings.length}</strong></div>
       <div class="dispatch-stat-chip">💰 Month Revenue: <strong>€${totalRev.toFixed(2)}</strong></div>
       <div class="dispatch-stat-chip">✔ Confirmed: <strong style="color:var(--status-confirmed);">${confirmedCount}</strong></div>
       <div class="dispatch-stat-chip">⏳ Pending: <strong style="color:var(--status-pending);">${pendingCount}</strong></div>
@@ -2989,16 +3049,16 @@ function renderMonthCal(){
       dayBookings.forEach(b=>{
         const ts=b.datetime?new Date(b.datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'TBD';
         const stClass=(b.status||'pending').toLowerCase();
-        const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'🚗';
+        const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'';
         html+=`
           <div class="dispatch-card-item ${stClass}" onclick="showCalPopup(event,'${b.id}')">
             <div class="dispatch-card-top">
-              <span class="dispatch-card-time">${icon} ${ts}</span>
+              <span class="dispatch-card-time">${icon?icon+' ':''}${ts}</span>
               <span class="dispatch-card-name">${esc(b.name||'—')}</span>
             </div>
             <div class="dispatch-card-route">🛫 ${esc(b.pickup||'—')} ➔ 🏁 ${esc(b.dropoff||'—')}</div>
             <div class="dispatch-card-meta">
-              <span>🚗 ${esc(b.car||'Unassigned')}${b.driver?` · 👤 ${esc(b.driver)}`:''}</span>
+              <span>${esc(b.car||'Unassigned')}${b.driver?` · 👤 ${esc(b.driver)}`:''}</span>
               <span style="font-weight:800;color:var(--text-primary);">€${b.price||0}</span>
             </div>
           </div>`;
@@ -3092,7 +3152,7 @@ function renderDispatchView(){
     });
 
     html+=`<tr>`;
-    const tagIcon=vname.includes('AT INN')?'🚗 AT INN Ulli taxi':(vname.includes('SZG')?'🚗 AT SZG LoneSta':(vname.includes('PMC')?'🚗 CH PMC':'🚗 Taxi'));
+    const tagIcon=vname.includes('AT INN')?'AT INN Ulli taxi':(vname.includes('SZG')?'AT SZG LoneSta':(vname.includes('PMC')?'CH PMC':'Taxi'));
     html+=`<td class="dispatch-td-rowlabel">${tagIcon}</td>`;
 
     let h=0;
@@ -3402,10 +3462,10 @@ function renderAgenda(){
     block.appendChild(hdr);
     db.forEach(b=>{
       let ts='';try{ts=new Date(b.datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}catch(e){}
-      const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'🚗';
+      const icon=b.car&&(b.car.toLowerCase().includes('v-class')||b.car.toLowerCase().includes('trafic'))?'🚐':'';
       const ev=document.createElement('div');ev.className='agenda-event';
       ev.innerHTML=`<div class="agenda-dot ${b.status.toLowerCase()}"></div><div class="agenda-time">${ts}</div>
-        <div class="agenda-info"><div class="agenda-name">${esc(b.name)} — €${b.price} ${icon}</div>
+        <div class="agenda-info"><div class="agenda-name">${esc(b.name)} — €${b.price}${icon?' '+icon:''}</div>
         <div class="agenda-route">🛫 ${esc(b.pickup)} → 🛬 ${esc(b.dropoff)}${b.driver?' · 👤'+b.driver:''}</div></div>`;
       ev.onclick=()=>openModal(b.id);block.appendChild(ev);
     });
@@ -3605,7 +3665,7 @@ function prefillReturnJourney(){
   document.getElementById('m-passengers').value=ob.passengers;document.getElementById('m-luggage').value=ob.luggage;
   document.getElementById('m-childSeats').value=ob.childSeats;document.getElementById('m-holdBags').value=ob.holdBags;
   document.getElementById('m-requirements').value=ob.requirements!=='None'?ob.requirements:'';
-  document.getElementById('m-datetime').value='';document.getElementById('m-flightInfo').value='';document.getElementById('m-price').value='0';document.getElementById('m-status').value='Pending';
+  document.getElementById('m-datetime').value='';const fi=document.getElementById('m-flightInfo');if(fi)fi.value='';document.getElementById('m-price').value='0';document.getElementById('m-status').value='Pending';
   document.getElementById('client-suggestion').classList.remove('visible');document.getElementById('return-journey-banner').style.display='flex';
   document.getElementById('add-tab').scrollIntoView({behavior:'smooth'});
 }
@@ -3637,7 +3697,7 @@ function copyReport(id){
     stopsLine+
     `📍 *To:* ${b.dropoff}\n`+
     (b.flightInfo?`✈️ *Flight:* ${b.flightInfo}\n`:'')+
-    `🚗 *Car:* ${b.car||''}${b.driver?' · 👤 '+b.driver:''}\n`+
+    `*Car:* ${b.car||''}${b.driver?' · 👤 '+b.driver:''}\n`+
     `👥 *Pax:* ${b.passengers||1} / 💼 ${b.luggage||0} / 📦 ${b.holdBags||0} / 👶 ${b.childSeats||0}\n`+
     `💰 *Price:* €${b.price}\n⚡ *Status:* ${b.status}\n💳 *Payment:* ${b.paymentStatus||'Unpaid'}\n💬 *Notes:* ${b.requirements||'None'}`;
   navigator.clipboard.writeText(txt).then(()=>showToast(currentLang==='ru'?'Скопировано!':'Copied!'));
