@@ -263,6 +263,43 @@
     .stat-card.profit-card { border-color:rgba(184,148,42,0.4); background:linear-gradient(135deg,rgba(184,148,42,0.06),rgba(184,148,42,0.02)); }
     .stat-card.expense-card .stat-val { color:var(--status-cancelled); }
 
+    /* ── ANALYTICS LEDGER (DEBIT / CREDIT) ─────────── */
+    .ledger-summary-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
+    .ledger-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; align-items:stretch; }
+    @media (max-width:960px) { .ledger-grid { grid-template-columns:1fr; } }
+    .ledger-col { background:var(--bg-card); border:1.5px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow-sm); }
+    .ledger-col.debit { border-top:4px solid var(--status-confirmed); }
+    .ledger-col.credit { border-top:4px solid var(--status-cancelled); }
+    .ledger-col-header { padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+    .ledger-col.debit .ledger-col-header { background:rgba(27,127,74,0.08); }
+    .ledger-col.credit .ledger-col-header { background:rgba(192,57,43,0.08); }
+    .ledger-col-title { font-size:0.9rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+    .ledger-col.debit .ledger-col-title { color:var(--status-confirmed); }
+    .ledger-col.credit .ledger-col-title { color:var(--status-cancelled); }
+    .ledger-col-sub { font-size:0.7rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.6px; }
+    .ledger-col-body { padding:14px 18px; flex:1; display:flex; flex-direction:column; gap:14px; }
+    .ledger-section-title { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+    .ledger-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border-radius:9px; background:var(--input-bg); border:1px solid var(--border); margin-bottom:6px; transition:all 0.15s; }
+    .ledger-row.clickable { cursor:pointer; }
+    .ledger-row.clickable:hover { border-color:var(--gold); transform:translateY(-1px); }
+    .ledger-row-left { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .ledger-row-name { font-size:0.86rem; font-weight:700; color:var(--text-primary); }
+    .ledger-row-meta { font-size:0.7rem; color:var(--text-muted); }
+    .ledger-row-val { font-size:0.95rem; font-weight:800; white-space:nowrap; }
+    .ledger-col.debit .ledger-row-val { color:var(--status-confirmed); }
+    .ledger-col.credit .ledger-row-val { color:var(--status-cancelled); }
+    .ledger-total-row { padding:14px 18px; border-top:1.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+    .ledger-col.debit .ledger-total-row { background:rgba(27,127,74,0.06); color:var(--status-confirmed); }
+    .ledger-col.credit .ledger-total-row { background:rgba(192,57,43,0.06); color:var(--status-cancelled); }
+    .ledger-total-val { font-size:1.25rem; }
+    .payout-toggle-btn { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:0.7rem; font-weight:700; cursor:pointer; border:1.5px solid; font-family:inherit; transition:all 0.18s; white-space:nowrap; }
+    .payout-toggle-btn.unpaid { background:rgba(192,57,43,0.1); color:var(--status-cancelled); border-color:rgba(192,57,43,0.35); }
+    .payout-toggle-btn.unpaid:hover { background:var(--status-confirmed); color:#FFF; border-color:var(--status-confirmed); }
+    .payout-toggle-btn.paid { background:rgba(27,127,74,0.12); color:var(--status-confirmed); border-color:rgba(27,127,74,0.35); }
+    .payout-toggle-btn.paid:hover { background:rgba(192,57,43,0.12); color:var(--status-cancelled); border-color:rgba(192,57,43,0.35); }
+    .ledger-mini-btn { background:var(--bg-card); border:1px solid var(--border-gold); color:var(--gold); border-radius:6px; padding:2px 8px; font-size:0.66rem; font-weight:700; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+    .ledger-mini-btn:hover { background:var(--gold); color:#FFF; }
+
     /* ── MODAL ──────────────────────────────────────── */
     .modal-overlay { position:fixed; inset:0; background:rgba(30,28,26,0.45); backdrop-filter:blur(5px); z-index:1000; display:none; justify-content:center; align-items:center; padding:20px; }
     .modal-overlay.open { display:flex; }
@@ -1104,20 +1141,195 @@
       <!-- TAB: ANALYTICS -->
       <div id="analytics-tab" class="tab-content">
         <div class="panel">
-          <div class="panel-title" data-i18n="nav_analytics">Analytics</div>
-          <div class="analytics-grid">
-            <div class="stat-card profit-card" onclick="showStatDetail('net-profit')" title="Click to see details"><span class="stat-val" id="stat-net-profit">€0</span><span class="stat-label" data-i18n="an_net">Net Profit</span><span class="stat-hint">Click to see breakdown</span></div>
-            <div class="stat-card" onclick="showStatDetail('confirmed-rev')" title="Click to see list"><span class="stat-val" id="stat-confirmed-rev">€0</span><span class="stat-label" data-i18n="an_conf_rev">Confirmed Revenue</span><span class="stat-hint">Click to see bookings</span></div>
-            <div class="stat-card paid-card" onclick="showStatDetail('paid')" title="Click to see list"><span class="stat-val" id="stat-paid-rev">€0</span><span class="stat-label" data-i18n="an_paid">✅ Paid to You</span><span class="stat-hint">Click to see bookings</span></div>
-            <div class="stat-card unpaid-card" onclick="showStatDetail('unpaid')" title="Click to see list"><span class="stat-val" id="stat-unpaid-rev">€0</span><span class="stat-label" data-i18n="an_awaiting">💳 Awaiting Payment</span><span class="stat-hint">Click to see bookings</span></div>
-            <div class="stat-card expense-card" onclick="showStatDetail('expenses')" title="Click to see list"><span class="stat-val" id="stat-total-expenses">€0</span><span class="stat-label" data-i18n="an_expenses">📉 Total Expenses</span><span class="stat-hint">Click to see expenses</span></div>
-            <div class="stat-card expense-card" onclick="showStatDetail('commission')" title="Click to see list"><span class="stat-val" id="stat-commission-exp">€0</span><span class="stat-label" data-i18n="an_commission">💸 Commissions</span><span class="stat-hint">Click to see expenses</span></div>
-            <div class="stat-card expense-card" onclick="showStatDetail('rental')" title="Click to see list"><span class="stat-val" id="stat-rental-exp">€0</span><span class="stat-label" data-i18n="an_rental">🏠 Rental</span><span class="stat-hint">Click to see expenses</span></div>
-            <div class="stat-card expense-card" onclick="showStatDetail('partner')" title="Click to see list"><span class="stat-val" id="stat-partner-exp">€0</span><span class="stat-label" data-i18n="an_partner">🤝 Partners</span><span class="stat-hint">Click to see expenses</span></div>
-            <div class="stat-card expense-card" onclick="showStatDetail('payouts')" title="Click to see payout breakdown"><span class="stat-val" id="stat-total-payouts">€0</span><span class="stat-label">💸 Payouts</span><span class="stat-hint">Click to see breakdown</span></div>
-            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see list"><span class="stat-val" id="stat-total">0</span><span class="stat-label" data-i18n="an_total">Total Bookings</span><span class="stat-hint">Click to see all</span></div>
-            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see list"><span class="stat-val" id="stat-completed">0</span><span class="stat-label" data-i18n="an_completed">Completed Transfers</span><span class="stat-hint">Click to see all</span></div>
+          <div class="panel-title">
+            <span data-i18n="nav_analytics">Analytics</span>
+            <span style="font-size:0.75rem;font-family:'Outfit',sans-serif;font-weight:600;color:var(--text-muted);">Debit (Inflows) vs Credit (Outflows)</span>
           </div>
+
+          <!-- Top summary KPIs -->
+          <div class="ledger-summary-bar">
+            <div class="stat-card paid-card" onclick="showStatDetail('net-profit')" title="Received minus Final Expenses">
+              <span class="stat-val" id="stat-cash-profit">€0</span>
+              <span class="stat-label">Cash Profit Now</span>
+              <span class="stat-hint">Received − Final Expenses</span>
+            </div>
+            <div class="stat-card profit-card" onclick="showStatDetail('net-profit')" title="Total Debit minus Total Credit">
+              <span class="stat-val" id="stat-net-profit">€0</span>
+              <span class="stat-label" data-i18n="an_net">Projected Net Profit</span>
+              <span class="stat-hint">Total Debit − Total Credit</span>
+            </div>
+            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see all bookings">
+              <span class="stat-val" id="stat-total">0</span>
+              <span class="stat-label" data-i18n="an_total">Total Bookings</span>
+              <span class="stat-hint">Click to see all</span>
+            </div>
+            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see completed transfers">
+              <span class="stat-val" id="stat-completed">0</span>
+              <span class="stat-label" data-i18n="an_completed">Completed Transfers</span>
+              <span class="stat-hint">Click to see all</span>
+            </div>
+          </div>
+
+          <!-- Classic Two-Column Accounting Ledger -->
+          <div class="ledger-grid">
+            <!-- LEFT: DEBIT (GREEN) -->
+            <div class="ledger-col debit">
+              <div class="ledger-col-header">
+                <div>
+                  <div class="ledger-col-title">Debit · Revenue</div>
+                  <div class="ledger-col-sub">Money In &amp; Receivables</div>
+                </div>
+                <span style="font-size:1.3rem;">＋</span>
+              </div>
+              <div class="ledger-col-body">
+                <div>
+                  <div class="ledger-section-title">
+                    <span>Already Received (Cash In)</span>
+                    <span style="color:var(--status-confirmed);" id="debit-received-pct">0%</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('paid')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Paid to You</span>
+                      <span class="ledger-row-meta" id="stat-paid-count">0 paid bookings</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-paid-rev">€0</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="ledger-section-title">
+                    <span>Future Revenue (Receivables)</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('unpaid')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Awaiting Payment</span>
+                      <span class="ledger-row-meta" id="stat-unpaid-count">Confirmed / Completed, unpaid</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-unpaid-rev">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('pending-rev')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Pending (Not Confirmed)</span>
+                      <span class="ledger-row-meta" id="stat-pending-count">0 pending bookings</span>
+                    </div>
+                    <span class="ledger-row-val" style="opacity:0.75;" id="stat-pending-rev">€0</span>
+                  </div>
+                </div>
+
+                <div style="margin-top:auto;">
+                  <div class="ledger-row clickable" onclick="showStatDetail('confirmed-rev')" style="border-style:dashed;">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Confirmed Revenue</span>
+                      <span class="ledger-row-meta">Received + Awaiting (excl. Pending/Cancelled)</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-confirmed-rev">€0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ledger-total-row">
+                <span>Total Debit (Confirmed)</span>
+                <span class="ledger-total-val" id="stat-total-debit">€0</span>
+              </div>
+            </div>
+
+            <!-- RIGHT: CREDIT (RED) -->
+            <div class="ledger-col credit">
+              <div class="ledger-col-header">
+                <div>
+                  <div class="ledger-col-title">Credit · Expenses</div>
+                  <div class="ledger-col-sub">Final Expenses &amp; Payables</div>
+                </div>
+                <span style="font-size:1.3rem;">−</span>
+              </div>
+              <div class="ledger-col-body">
+                <div>
+                  <div class="ledger-section-title">
+                    <span>Final Expenses (Already Paid)</span>
+                    <span style="color:var(--status-cancelled);" id="stat-final-exp-badge">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('expenses')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">All Final Expenses</span>
+                      <span class="ledger-row-meta" id="stat-final-exp-count">0 expense records</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-total-expenses">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('rental')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Rental (Final Paid)</span>
+                      <span class="ledger-row-meta">Paid car rent in Expenses tab</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-rental-exp">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('commission')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Commissions (Final Paid)</span>
+                      <span class="ledger-row-meta">Paid commissions in Expenses tab</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-commission-exp">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('partner')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Partners (Final Paid)</span>
+                      <span class="ledger-row-meta">Paid partners in Expenses tab</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-partner-exp">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('other-expenses')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Fuel, Toll, Drivers &amp; Other</span>
+                      <span class="ledger-row-meta">Operating costs in Expenses tab</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-other-exp">€0</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="ledger-section-title">
+                    <span>Accounts Payable (Unpaid Payouts)</span>
+                    <button type="button" class="ledger-mini-btn" onclick="showStatDetail('payouts')">Manage all</button>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('payouts-v5')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Rented Car · V-Class 5</span>
+                      <span class="ledger-row-meta" id="stat-v5-meta">0 unpaid payouts</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="ledger-row-val" id="stat-v5-payable">€0</span>
+                    </div>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('payouts-v6')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Rented Car · V-Class 6</span>
+                      <span class="ledger-row-meta" id="stat-v6-meta">0 unpaid payouts</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="ledger-row-val" id="stat-v6-payable">€0</span>
+                    </div>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('payouts')">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Other Unpaid Payouts</span>
+                      <span class="ledger-row-meta" id="stat-other-pay-meta">Other rental / partner / commission</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-other-payable">€0</span>
+                  </div>
+                  <div class="ledger-row clickable" onclick="showStatDetail('payouts')" style="border-style:dashed;">
+                    <div class="ledger-row-left">
+                      <span class="ledger-row-name">Total Accounts Payable</span>
+                      <span class="ledger-row-meta">Toggle payouts to move into Final Expenses</span>
+                    </div>
+                    <span class="ledger-row-val" id="stat-total-payouts">€0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ledger-total-row">
+                <span>Total Credit (Paid + Payable)</span>
+                <span class="ledger-total-val" id="stat-total-credit">€0</span>
+              </div>
+            </div>
+          </div>
+
           <div class="panel-title" style="margin-top:6px;" data-i18n="backup_title">Backup &amp; Data</div>
           <div style="display:flex;flex-wrap:wrap;gap:11px;margin-top:14px;">
             <button class="btn btn-secondary" onclick="exportCSV()">📥 CSV</button>
@@ -3773,58 +3985,209 @@ function renderExpenses(){
 }
 
 // ═══════════════════════════════════════════════════
-// ANALYTICS
+// ANALYTICS (DEBIT / CREDIT + PAYOUT → EXPENSE TOGGLE)
 // ═══════════════════════════════════════════════════
+function getPayoutBucket(b) {
+  const pt = (b.payoutType || '').trim();
+  const car = (b.car || '').toLowerCase();
+  if (pt === 'Rental V5' || ((pt === 'Rental' || b.carType === 'Rented') && (car.includes('v5') || car.includes('v-class 5') || car.includes('class 5')))) return 'v5';
+  if (pt === 'Rental V6' || ((pt === 'Rental' || b.carType === 'Rented') && (car.includes('v6') || car.includes('v-class 6') || car.includes('class 6')))) return 'v6';
+  return 'other';
+}
+
+function getExpenseCategoryForPayout(b) {
+  const pt = (b.payoutType || '').trim();
+  if (pt.startsWith('Rental') || b.carType === 'Rented') return 'rental';
+  if (pt === 'Commission') return 'commission';
+  if (pt === 'Partner') return 'partner';
+  return 'other';
+}
+
+function togglePayoutToExpense(bookingId, currentType='payouts') {
+  const idx = bookings.findIndex(b => b.id === bookingId);
+  if (idx < 0) return;
+  const b = bookings[idx];
+  const amt = parseFloat(b.payoutAmount) || 0;
+  if (amt <= 0) { showToast('No payout amount on this booking', false); return; }
+
+  const existingExp = expenses.find(e => e.fromPayoutBookingId === b.id);
+  const nowIso = new Date().toISOString();
+  const today = nowIso.slice(0, 10);
+
+  if (b.operationsPaid === 'Paid' && existingExp) {
+    // Undo: remove from final expenses, move back to accounts payable
+    expenses = expenses.filter(e => e.id !== existingExp.id);
+    b.operationsPaid = 'Unpaid';
+    b.updated_at = nowIso;
+    saveExpenses();
+    saveLocalData();
+    pushToCloud(b);
+    addDeletedExpenseId(existingExp.id);
+    wipeExpenseFromCloud(existingExp.id);
+    queueListUpdate(expListKey, [], getDeletedExpenseIds());
+    showToast(`Moved €${amt} back to Accounts Payable`);
+  } else {
+    // Pay out: move from accounts payable into final expenses
+    b.operationsPaid = 'Paid';
+    b.updated_at = nowIso;
+    if (!existingExp) {
+      const numStr = (b.bookingNumber || 0).toString().padStart(4, '0');
+      const label = b.payoutType && b.payoutType !== 'None' ? b.payoutType : (b.car || 'Payout');
+      const newExp = {
+        id: Date.now() + '_pay_' + Math.random().toString(36).slice(2, 7),
+        date: today,
+        category: getExpenseCategoryForPayout(b),
+        partnerName: label,
+        amount: amt,
+        bookingId: b.id,
+        fromPayoutBookingId: b.id,
+        description: `Payout #${numStr} · ${b.name || 'Client'} (${label})`,
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+      expenses.push(newExp);
+      pushExpenseToCloud(newExp);
+    }
+    saveExpenses();
+    saveLocalData();
+    pushToCloud(b);
+    showToast(`Paid €${amt} → moved to Final Expenses`);
+  }
+  updateAnalytics();
+  if (currentType) showStatDetail(currentType);
+}
+
+function payAllBucketPayouts(bucket, currentType='payouts') {
+  const unpaid = bookings.filter(b =>
+    b.status !== 'Cancelled' &&
+    (parseFloat(b.payoutAmount) || 0) > 0 &&
+    b.operationsPaid !== 'Paid' &&
+    getPayoutBucket(b) === bucket
+  );
+  if (!unpaid.length) { showToast('No unpaid payouts in this group', false); return; }
+  const total = unpaid.reduce((s, b) => s + (parseFloat(b.payoutAmount) || 0), 0);
+  const label = bucket === 'v5' ? 'V-Class 5' : (bucket === 'v6' ? 'V-Class 6' : 'Other Payouts');
+  if (!confirm(`Mark ${unpaid.length} ${label} payout(s) (€${total.toFixed(0)}) as PAID and move them into Final Expenses?`)) return;
+
+  const nowIso = new Date().toISOString();
+  const today = nowIso.slice(0, 10);
+  const changedBookings = [];
+  const newExpenses = [];
+  unpaid.forEach(b => {
+    const amt = parseFloat(b.payoutAmount) || 0;
+    b.operationsPaid = 'Paid';
+    b.updated_at = nowIso;
+    changedBookings.push(b);
+    if (!expenses.some(e => e.fromPayoutBookingId === b.id)) {
+      const numStr = (b.bookingNumber || 0).toString().padStart(4, '0');
+      const pLabel = b.payoutType && b.payoutType !== 'None' ? b.payoutType : (b.car || 'Payout');
+      const newExp = {
+        id: Date.now() + '_pay_' + Math.random().toString(36).slice(2, 7),
+        date: today,
+        category: getExpenseCategoryForPayout(b),
+        partnerName: pLabel,
+        amount: amt,
+        bookingId: b.id,
+        fromPayoutBookingId: b.id,
+        description: `Payout #${numStr} · ${b.name || 'Client'} (${pLabel})`,
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+      expenses.push(newExp);
+      newExpenses.push(newExp);
+    }
+  });
+  saveExpenses();
+  saveLocalData();
+  uploadBookingsBatch(changedBookings, false);
+  uploadExpensesBatch(newExpenses, false);
+  showToast(`Moved €${total.toFixed(0)} (${label}) to Final Expenses`);
+  updateAnalytics();
+  if (currentType) showStatDetail(currentType);
+}
+
 function updateAnalytics(){
-  const activeBookings=bookings.filter(b=>b.status==='Confirmed'||b.status==='Completed');
-  const confRev=activeBookings.reduce((s,b)=>s+(parseFloat(b.price)||0),0);
-  const paidRev=bookings.filter(b=>(b.paymentStatus||'Unpaid')==='Paid').reduce((s,b)=>s+(parseFloat(b.price)||0),0);
-  const unpaidRev=activeBookings.filter(b=>(b.paymentStatus||'Unpaid')==='Unpaid').reduce((s,b)=>s+(parseFloat(b.price)||0),0);
-  const comp=bookings.filter(b=>b.status==='Completed').length;
+  const activeBookings = bookings.filter(b => b.status === 'Confirmed' || b.status === 'Completed');
+  const pendingBookings = bookings.filter(b => b.status === 'Pending');
+  const paidBookings = bookings.filter(b => b.status !== 'Cancelled' && (b.paymentStatus || 'Unpaid') === 'Paid');
+  const unpaidBookings = activeBookings.filter(b => (b.paymentStatus || 'Unpaid') === 'Unpaid');
 
-  // Expense sheet totals
-  const totalExpFromSheet=expenses.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
+  const confRev = activeBookings.reduce((s, b) => s + (parseFloat(b.price) || 0), 0);
+  const paidRev = paidBookings.reduce((s, b) => s + (parseFloat(b.price) || 0), 0);
+  const unpaidRev = unpaidBookings.reduce((s, b) => s + (parseFloat(b.price) || 0), 0);
+  const pendingRev = pendingBookings.reduce((s, b) => s + (parseFloat(b.price) || 0), 0);
+  const comp = bookings.filter(b => b.status === 'Completed').length;
 
-  // Booking payout amounts — all bookings, regardless of status (cost is committed)
-  // A rental = carType 'Rented' OR payoutType 'Rental'
-  const bookingsWithPayout=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0);
-  const rentalPayouts=bookingsWithPayout
-    .filter(b=>b.carType==='Rented'||(b.payoutType&&b.payoutType.startsWith('Rental')))
-    .reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-  const partnerPayouts=bookingsWithPayout
-    .filter(b=>b.payoutType==='Partner'&&b.carType!=='Rented')
-    .reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-  const commPayouts=bookingsWithPayout
-    .filter(b=>b.payoutType==='Commission'&&b.carType!=='Rented')
-    .reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-  const allBookingPayouts=bookingsWithPayout.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+  // Final Expenses (ONLY what is already paid/logged in Expenses tab — NO double counting!)
+  const totalExp = expenses.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const rentalExp = expenses.filter(e => e.category === 'rental').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const partnerExp = expenses.filter(e => e.category === 'partner').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const commExp = expenses.filter(e => e.category === 'commission').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const otherExp = expenses.filter(e => !['rental', 'partner', 'commission'].includes(e.category)).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
 
-  // Combined totals per category
-  const rentalExp=expenses.filter(e=>e.category==='rental').reduce((s,e)=>s+(parseFloat(e.amount)||0),0)+rentalPayouts;
-  const partnerExp=expenses.filter(e=>e.category==='partner').reduce((s,e)=>s+(parseFloat(e.amount)||0),0)+partnerPayouts;
-  const commExp=expenses.filter(e=>e.category==='commission').reduce((s,e)=>s+(parseFloat(e.amount)||0),0)+commPayouts;
+  // Accounts Payable (Unpaid payouts only — once toggled to Paid they move into Final Expenses)
+  const unpaidPayouts = bookings.filter(b =>
+    b.status !== 'Cancelled' &&
+    (parseFloat(b.payoutAmount) || 0) > 0 &&
+    b.operationsPaid !== 'Paid'
+  );
+  const v5Unpaid = unpaidPayouts.filter(b => getPayoutBucket(b) === 'v5');
+  const v6Unpaid = unpaidPayouts.filter(b => getPayoutBucket(b) === 'v6');
+  const otherUnpaid = unpaidPayouts.filter(b => getPayoutBucket(b) === 'other');
 
-  // Total expenses = expense sheet + ALL booking payouts
-  const totalExp=totalExpFromSheet+allBookingPayouts;
+  const v5Payable = v5Unpaid.reduce((s, b) => s + (parseFloat(b.payoutAmount) || 0), 0);
+  const v6Payable = v6Unpaid.reduce((s, b) => s + (parseFloat(b.payoutAmount) || 0), 0);
+  const otherPayable = otherUnpaid.reduce((s, b) => s + (parseFloat(b.payoutAmount) || 0), 0);
+  const totalPayables = v5Payable + v6Payable + otherPayable;
 
-  // Net profit deducts expense sheet + active booking payouts
-  const activePayouts=activeBookings.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-  const netProfit=confRev-totalExpFromSheet-activePayouts;
+  // Accounting totals
+  const totalDebit = confRev;
+  const totalCredit = totalExp + totalPayables;
+  const cashProfit = paidRev - totalExp;
+  const netProfit = totalDebit - totalCredit;
 
-  const fmt=n=>'€'+n.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0});
-  document.getElementById('stat-total').textContent=bookings.length;
-  document.getElementById('stat-confirmed-rev').textContent=fmt(confRev);
-  document.getElementById('stat-paid-rev').textContent=fmt(paidRev);
-  document.getElementById('stat-unpaid-rev').textContent=fmt(unpaidRev);
-  document.getElementById('stat-completed').textContent=comp;
-  document.getElementById('stat-total-expenses').textContent=fmt(totalExp);
-  document.getElementById('stat-rental-exp').textContent=fmt(rentalExp);
-  document.getElementById('stat-partner-exp').textContent=fmt(partnerExp);
-  document.getElementById('stat-commission-exp').textContent=fmt(commExp);
-  const payoutsEl=document.getElementById('stat-total-payouts');
-  if(payoutsEl)payoutsEl.textContent=fmt(activePayouts);
-  document.getElementById('stat-net-profit').textContent=fmt(netProfit);
-  document.getElementById('stat-net-profit').style.color=netProfit>=0?'var(--status-confirmed)':'var(--status-cancelled)';
+  const fmt = n => '€' + Math.round(n).toLocaleString('fr-FR');
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  set('stat-total', bookings.length);
+  set('stat-completed', comp);
+
+  // Top KPIs
+  set('stat-cash-profit', fmt(cashProfit));
+  const cpEl = document.getElementById('stat-cash-profit');
+  if (cpEl) cpEl.style.color = cashProfit >= 0 ? 'var(--status-confirmed)' : 'var(--status-cancelled)';
+  set('stat-net-profit', fmt(netProfit));
+  const npEl = document.getElementById('stat-net-profit');
+  if (npEl) npEl.style.color = netProfit >= 0 ? 'var(--status-confirmed)' : 'var(--status-cancelled)';
+
+  // Debit (left)
+  set('stat-paid-rev', fmt(paidRev));
+  set('stat-paid-count', `${paidBookings.length} paid booking${paidBookings.length !== 1 ? 's' : ''}`);
+  set('debit-received-pct', confRev > 0 ? `${Math.min(100, Math.round((paidRev / confRev) * 100))}% received` : '0%');
+  set('stat-unpaid-rev', fmt(unpaidRev));
+  set('stat-unpaid-count', `${unpaidBookings.length} awaiting payment`);
+  set('stat-pending-rev', fmt(pendingRev));
+  set('stat-pending-count', `${pendingBookings.length} pending booking${pendingBookings.length !== 1 ? 's' : ''}`);
+  set('stat-confirmed-rev', fmt(confRev));
+  set('stat-total-debit', fmt(totalDebit));
+
+  // Credit (right)
+  set('stat-final-exp-badge', fmt(totalExp));
+  set('stat-final-exp-count', `${expenses.length} expense record${expenses.length !== 1 ? 's' : ''}`);
+  set('stat-total-expenses', fmt(totalExp));
+  set('stat-rental-exp', fmt(rentalExp));
+  set('stat-commission-exp', fmt(commExp));
+  set('stat-partner-exp', fmt(partnerExp));
+  set('stat-other-exp', fmt(otherExp));
+
+  set('stat-v5-payable', fmt(v5Payable));
+  set('stat-v5-meta', `${v5Unpaid.length} unpaid payout${v5Unpaid.length !== 1 ? 's' : ''}`);
+  set('stat-v6-payable', fmt(v6Payable));
+  set('stat-v6-meta', `${v6Unpaid.length} unpaid payout${v6Unpaid.length !== 1 ? 's' : ''}`);
+  set('stat-other-payable', fmt(otherPayable));
+  set('stat-other-pay-meta', `${otherUnpaid.length} other unpaid payout${otherUnpaid.length !== 1 ? 's' : ''}`);
+  set('stat-total-payouts', fmt(totalPayables));
+  set('stat-total-credit', fmt(totalCredit));
 }
 function deleteExpenseFromAnalytics(id, currentType){
   if(!confirm(currentLang==='ru'?'Удалить эту стоимость/комиссию?':'Delete this single cost / commission?')) return;
@@ -3850,9 +4213,9 @@ function deleteBookingFromAnalytics(id, currentType){
     saveLocalData();
     addDeletedBookingId(id);
     wipeBookingFromCloud(id);
-    fetchListFromCloud(bListKey).then(list => {
+    fetchListFromCloud(listKey).then(list => {
       const updatedList = list.filter(x => x !== id);
-      saveListToCloud(bListKey, updatedList);
+      saveListToCloud(listKey, updatedList);
     }).catch(()=>{});
     renderAll();
     showToast('Booking deleted');
@@ -3893,46 +4256,28 @@ function showStatDetail(type){
     const total=list.reduce((s,b)=>s+(parseFloat(b.price)||0),0);
     html+=`</tbody><tfoot><tr><td colspan="4" style="font-weight:700;text-align:right;padding:9px 12px;">Total Outstanding</td><td style="font-weight:800;color:var(--status-cancelled)">${fmtAmt(total)}</td><td></td></tr></tfoot></table>`;
   } else if(type==='expenses'){
-    title.textContent='All Expenses';
+    title.textContent='Final Expenses (Paid)';
     html=buildExpenseDetailTable(expenses, '', type);
+  } else if(type==='other-expenses'){
+    title.textContent='Fuel, Toll, Drivers & Other Expenses';
+    html=buildExpenseDetailTable(expenses.filter(e=>!['rental','partner','commission'].includes(e.category)), '', type);
+  } else if(type==='pending-rev'){
+    title.textContent='Pending Revenue (Not Yet Confirmed)';
+    const list=bookings.filter(b=>b.status==='Pending').sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
+    html=`<table class="stat-detail-table"><thead><tr><th>#</th><th>Client</th><th>Date</th><th>Route</th><th>Amount</th><th>Status</th></tr></thead><tbody>`;
+    if(!list.length)html+='<tr><td colspan="6" class="no-data">No pending bookings</td></tr>';
+    list.forEach(b=>html+=`<tr><td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td><td>${esc(b.name)}</td><td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td><td style="font-size:0.79rem">${esc(b.pickup)} ➝ ${esc(b.dropoff)}</td><td style="font-weight:700;color:var(--status-confirmed)">${fmtAmt(b.price)}</td><td><span class="status-badge pending">Pending</span></td></tr>`);
+    const total=list.reduce((s,b)=>s+(parseFloat(b.price)||0),0);
+    html+=`</tbody><tfoot><tr><td colspan="4" style="font-weight:700;text-align:right;padding:9px 12px;">Total Pending</td><td style="font-weight:800;color:var(--status-confirmed)">${fmtAmt(total)}</td><td></td></tr></tfoot></table>`;
   } else if(type==='commission'){
-    title.textContent='Commission Expenses';
+    title.textContent='Commission Expenses (Final Paid)';
     html=buildExpenseDetailTable(expenses.filter(e=>e.category==='commission'), '', type);
   } else if(type==='rental'){
-    title.textContent='🏠 Rental Costs Breakdown';
-    const rentalExpList=expenses.filter(e=>e.category==='rental');
-    const rentalBookings=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0&&(b.carType==='Rented'||(b.payoutType&&b.payoutType.startsWith('Rental')))).sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
-    let rHtml='';
-    if(rentalBookings.length){
-      rHtml+=`<div style="font-weight:700;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">From Bookings</div>`;
-      rHtml+=`<table class="stat-detail-table"><thead><tr><th>#</th><th>Client</th><th>Date</th><th>Route</th><th>Car</th><th>Payout</th></tr></thead><tbody>`;
-      rentalBookings.forEach(b=>rHtml+=`<tr><td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td><td>${esc(b.name)}</td><td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td><td style="font-size:0.79rem">${esc(b.pickup)} ➝ ${esc(b.dropoff)}</td><td style="font-size:0.8rem;color:var(--text-muted)">${esc(b.car||'—')}</td><td style="font-weight:700;color:var(--status-cancelled)">${fmtAmt(b.payoutAmount||0)}</td></tr>`);
-      const bTotal=rentalBookings.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-      rHtml+=`</tbody><tfoot><tr><td colspan="5" style="font-weight:700;text-align:right;padding:9px 12px;">Subtotal</td><td style="font-weight:800;color:var(--status-cancelled)">${fmtAmt(bTotal)}</td></tr></tfoot></table>`;
-    }
-    if(rentalExpList.length){
-      rHtml+=`<div style="font-weight:700;margin:14px 0 8px;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">From Expenses Tab</div>`;
-      rHtml+=buildExpenseDetailTable(rentalExpList,'',type);
-    }
-    if(!rentalBookings.length&&!rentalExpList.length) rHtml='<div class="no-data" style="padding:20px;text-align:center;">No rental costs recorded</div>';
-    const grandTotal=rentalBookings.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0)+rentalExpList.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
-    if(rentalBookings.length||rentalExpList.length) rHtml+=`<div style="margin-top:12px;padding:10px 14px;background:var(--bg-main);border-radius:8px;border:1.5px solid var(--border-gold);display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:700;">Total Rental Costs</span><span style="font-weight:800;font-size:1.1rem;color:var(--status-cancelled)">${fmtAmt(grandTotal)}</span></div>`;
-    html=rHtml;
+    title.textContent='Rental Expenses (Final Paid)';
+    html=buildExpenseDetailTable(expenses.filter(e=>e.category==='rental'), '', type);
   } else if(type==='partner'){
-    title.textContent='🤝 Partner Expenses Breakdown';
-    const partnerExpList=expenses.filter(e=>e.category==='partner');
-    const partnerBookings=bookings.filter(b=>(parseFloat(b.payoutAmount)||0)>0&&b.payoutType==='Partner'&&b.carType!=='Rented').sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
-    let pHtml='';
-    if(partnerBookings.length){
-      pHtml+=`<div style="font-weight:700;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">From Bookings</div>`;
-      pHtml+=`<table class="stat-detail-table"><thead><tr><th>#</th><th>Client</th><th>Date</th><th>Route</th><th>Payout</th></tr></thead><tbody>`;
-      partnerBookings.forEach(b=>pHtml+=`<tr><td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td><td>${esc(b.name)}</td><td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td><td style="font-size:0.79rem">${esc(b.pickup)} ➝ ${esc(b.dropoff)}</td><td style="font-weight:700;color:var(--status-cancelled)">${fmtAmt(b.payoutAmount||0)}</td></tr>`);
-      const bTotal=partnerBookings.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-      pHtml+=`</tbody><tfoot><tr><td colspan="4" style="font-weight:700;text-align:right;padding:9px 12px;">Subtotal</td><td style="font-weight:800;color:var(--status-cancelled)">${fmtAmt(bTotal)}</td></tr></tfoot></table>`;
-    }
-    if(partnerExpList.length){pHtml+=`<div style="font-weight:700;margin:14px 0 8px;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">From Expenses Tab</div>`;pHtml+=buildExpenseDetailTable(partnerExpList,'',type);}
-    if(!partnerBookings.length&&!partnerExpList.length) pHtml='<div class="no-data" style="padding:20px;text-align:center;">No partner costs recorded</div>';
-    html=pHtml;
+    title.textContent='Partner Expenses (Final Paid)';
+    html=buildExpenseDetailTable(expenses.filter(e=>e.category==='partner'), '', type);
   } else if(type==='all-bookings'){
     title.textContent='All Bookings';
     const list=[...bookings].sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
@@ -3948,28 +4293,67 @@ function showStatDetail(type){
     list.forEach(b=>html+=`<tr><td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td><td>${esc(b.name)}</td><td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td><td style="font-size:0.79rem">${esc(b.pickup)} ➝ ${esc(b.dropoff)}</td><td style="font-weight:700;color:var(--gold)">${fmtAmt(b.price)}</td><td><span class="payment-badge ${(b.paymentStatus||'Unpaid').toLowerCase()}" style="cursor:default">${b.paymentStatus||'Unpaid'}</span></td><td style="text-align:center;"><button type="button" class="action-icon delete-btn" onclick="deleteBookingFromAnalytics('${b.id}','${type}')" title="Delete booking"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></td></tr>`);
     const total=list.reduce((s,b)=>s+(parseFloat(b.price)||0),0);
     html+=`</tbody><tfoot><tr><td colspan="4" style="font-weight:700;text-align:right;padding:9px 12px;">Total</td><td style="font-weight:800;color:var(--gold)">${fmtAmt(total)}</td><td colspan="2"></td></tr></tfoot></table>`;
-  } else if(type==='payouts'){
-    title.textContent='Payout Breakdown';
-    const list=bookings.filter(b=>(b.status==='Confirmed'||b.status==='Completed')&&(parseFloat(b.payoutAmount)||0)>0).sort((a,b)=>(b.datetime||'').localeCompare(a.datetime||''));
-    html=`<table class="stat-detail-table"><thead><tr><th>#</th><th>Client</th><th>Date</th><th>Route</th><th>Type</th><th>Payout</th></tr></thead><tbody>`;
-    if(!list.length)html+=`<tr><td colspan="6" class="no-data">No payouts found</td></tr>`;
-    list.forEach(b=>html+=`<tr><td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td><td>${esc(b.name)}</td><td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td><td style="font-size:0.79rem">${esc(b.pickup)} ➝ ${esc(b.dropoff)}</td><td><span style="font-size:0.75rem;font-weight:600;color:var(--text-secondary)">${b.payoutType||'—'}</span></td><td style="font-weight:700;color:var(--status-cancelled)">${fmtAmt(b.payoutAmount||0)}</td></tr>`);
-    const total=list.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-    html+=`</tbody><tfoot><tr><td colspan="5" style="font-weight:700;text-align:right;padding:9px 12px;">Total Payouts</td><td style="font-weight:800;color:var(--status-cancelled)">${fmtAmt(total)}</td></tr></tfoot></table>`;
+  } else if(type==='payouts'||type==='payouts-v5'||type==='payouts-v6'){
+    const filterBucket = type==='payouts-v5' ? 'v5' : (type==='payouts-v6' ? 'v6' : null);
+    title.textContent = filterBucket==='v5' ? 'Payouts · Rented Car V-Class 5' : (filterBucket==='v6' ? 'Payouts · Rented Car V-Class 6' : 'Accounts Payable · All Payouts');
+    const allPayouts = bookings
+      .filter(b => b.status !== 'Cancelled' && (parseFloat(b.payoutAmount)||0) > 0 && (!filterBucket || getPayoutBucket(b) === filterBucket))
+      .sort((a,b) => (b.datetime||'').localeCompare(a.datetime||''));
+    const unpaidSum = allPayouts.filter(b => b.operationsPaid !== 'Paid').reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+    const paidSum = allPayouts.filter(b => b.operationsPaid === 'Paid').reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+
+    html = `<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:130px;text-align:center;"><div style="font-size:1.25rem;font-weight:800;color:var(--status-cancelled)">${fmtAmt(unpaidSum)}</div><div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:2px;">Unpaid Payable</div></div>
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:130px;text-align:center;"><div style="font-size:1.25rem;font-weight:800;color:var(--status-confirmed)">${fmtAmt(paidSum)}</div><div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:2px;">Paid → In Expenses</div></div>
+    </div>`;
+
+    if (filterBucket && unpaidSum > 0) {
+      html += `<div style="margin-bottom:12px;text-align:right;"><button type="button" class="btn btn-sm" onclick="payAllBucketPayouts('${filterBucket}','${type}')">✓ Pay All Unpaid (${fmtAmt(unpaidSum)}) → Final Expenses</button></div>`;
+    } else if (!filterBucket) {
+      const v5U = allPayouts.filter(b => b.operationsPaid !== 'Paid' && getPayoutBucket(b)==='v5').reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+      const v6U = allPayouts.filter(b => b.operationsPaid !== 'Paid' && getPayoutBucket(b)==='v6').reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+      if (v5U > 0 || v6U > 0) {
+        html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          ${v5U>0?`<button type="button" class="btn btn-sm" onclick="payAllBucketPayouts('v5','${type}')">Pay V-Class 5 (${fmtAmt(v5U)})</button>`:''}
+          ${v6U>0?`<button type="button" class="btn btn-sm" onclick="payAllBucketPayouts('v6','${type}')">Pay V-Class 6 (${fmtAmt(v6U)})</button>`:''}
+        </div>`;
+      }
+    }
+
+    html+=`<table class="stat-detail-table"><thead><tr><th>#</th><th>Client</th><th>Date</th><th>Car / Type</th><th>Amount</th><th style="text-align:center;">Status / Toggle</th></tr></thead><tbody>`;
+    if(!allPayouts.length)html+=`<tr><td colspan="6" class="no-data">No payouts found</td></tr>`;
+    allPayouts.forEach(b=>{
+      const isPaid = b.operationsPaid === 'Paid';
+      const hasLinked = expenses.some(e => e.fromPayoutBookingId === b.id);
+      const btnCls = isPaid ? 'paid' : 'unpaid';
+      const btnText = isPaid ? (hasLinked ? '✓ In Expenses · Undo' : '✓ Paid · Log Expense') : 'Pay → Expense';
+      html+=`<tr>
+        <td class="booking-num">#${(b.bookingNumber||0).toString().padStart(4,'0')}</td>
+        <td>${esc(b.name)}</td>
+        <td style="white-space:nowrap;font-size:0.8rem">${fmtDt(b.datetime)}</td>
+        <td style="font-size:0.76rem;color:var(--text-secondary)">${esc(b.payoutType||'—')}${b.car?`<br><span style="color:var(--text-muted)">${esc(b.car)}</span>`:''}</td>
+        <td style="font-weight:700;color:${isPaid?'var(--status-confirmed)':'var(--status-cancelled)'}">${fmtAmt(b.payoutAmount||0)}</td>
+        <td style="text-align:center;"><button type="button" class="payout-toggle-btn ${btnCls}" onclick="togglePayoutToExpense('${b.id}','${type}')">${btnText}</button></td>
+      </tr>`;
+    });
+    html+=`</tbody></table>`;
   } else if(type==='net-profit'){
-    title.textContent='Net Profit Breakdown';
+    title.textContent='Net Profit Breakdown (Debit vs Credit)';
     const activeB=bookings.filter(b=>b.status==='Confirmed'||b.status==='Completed');
+    const paidRev=bookings.filter(b=>b.status!=='Cancelled'&&(b.paymentStatus||'Unpaid')==='Paid').reduce((s,b)=>s+(parseFloat(b.price)||0),0);
     const confRev=activeB.reduce((s,b)=>s+(parseFloat(b.price)||0),0);
     const totalExp=expenses.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
-    const totalPayouts=activeB.reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
-    const net=confRev-totalExp-totalPayouts;
-    html=`<div style="display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
-      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--status-confirmed)">${fmtAmt(confRev)}</div><div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-top:4px;">Revenue</div></div>
-      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--status-cancelled)">${fmtAmt(totalExp)}</div><div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-top:4px;">Expenses</div></div>
-      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--status-cancelled)">${fmtAmt(totalPayouts)}</div><div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-top:4px;">Payouts</div></div>
-      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:${net>=0?'var(--status-confirmed)':'var(--status-cancelled)'}">${fmtAmt(net)}</div><div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-top:4px;">Net Profit</div></div>
+    const unpaidPayables=bookings.filter(b=>b.status!=='Cancelled'&&(parseFloat(b.payoutAmount)||0)>0&&b.operationsPaid!=='Paid').reduce((s,b)=>s+(parseFloat(b.payoutAmount)||0),0);
+    const cashNet=paidRev-totalExp;
+    const projectedNet=confRev-totalExp-unpaidPayables;
+    html=`<div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:var(--status-confirmed)">${fmtAmt(confRev)}</div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:4px;">Total Debit</div></div>
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:var(--status-cancelled)">${fmtAmt(totalExp)}</div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:4px;">Final Expenses</div></div>
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:var(--status-cancelled)">${fmtAmt(unpaidPayables)}</div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:4px;">Unpaid Payables</div></div>
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:${cashNet>=0?'var(--status-confirmed)':'var(--status-cancelled)'}">${fmtAmt(cashNet)}</div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:4px;">Cash Profit Now</div></div>
+      <div class="dispatch-sidebar-card" style="flex:1;min-width:120px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:${projectedNet>=0?'var(--status-confirmed)':'var(--status-cancelled)'}">${fmtAmt(projectedNet)}</div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-top:4px;">Projected Net</div></div>
     </div>`;
-    html+=buildExpenseDetailTable(expenses,'Expense Breakdown', type);
+    html+=buildExpenseDetailTable(expenses,'Final Expenses Breakdown', type);
   }
   body.innerHTML=html;
   modal.classList.add('open');
