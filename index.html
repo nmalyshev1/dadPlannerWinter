@@ -263,42 +263,23 @@
     .stat-card.profit-card { border-color:rgba(184,148,42,0.4); background:linear-gradient(135deg,rgba(184,148,42,0.06),rgba(184,148,42,0.02)); }
     .stat-card.expense-card .stat-val { color:var(--status-cancelled); }
 
-    /* ── ANALYTICS LEDGER (DEBIT / CREDIT) ─────────── */
-    .ledger-summary-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
-    .ledger-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; align-items:stretch; }
-    @media (max-width:960px) { .ledger-grid { grid-template-columns:1fr; } }
-    .ledger-col { background:var(--bg-card); border:1.5px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow-sm); }
-    .ledger-col.debit { border-top:4px solid var(--status-confirmed); }
-    .ledger-col.credit { border-top:4px solid var(--status-cancelled); }
-    .ledger-col-header { padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
-    .ledger-col.debit .ledger-col-header { background:rgba(27,127,74,0.08); }
-    .ledger-col.credit .ledger-col-header { background:rgba(192,57,43,0.08); }
-    .ledger-col-title { font-size:0.9rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
-    .ledger-col.debit .ledger-col-title { color:var(--status-confirmed); }
-    .ledger-col.credit .ledger-col-title { color:var(--status-cancelled); }
-    .ledger-col-sub { font-size:0.7rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.6px; }
-    .ledger-col-body { padding:14px 18px; flex:1; display:flex; flex-direction:column; gap:14px; }
-    .ledger-section-title { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
-    .ledger-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border-radius:9px; background:var(--input-bg); border:1px solid var(--border); margin-bottom:6px; transition:all 0.15s; }
-    .ledger-row.clickable { cursor:pointer; }
-    .ledger-row.clickable:hover { border-color:var(--gold); transform:translateY(-1px); }
-    .ledger-row-left { display:flex; flex-direction:column; gap:2px; min-width:0; }
-    .ledger-row-name { font-size:0.86rem; font-weight:700; color:var(--text-primary); }
-    .ledger-row-meta { font-size:0.7rem; color:var(--text-muted); }
-    .ledger-row-val { font-size:0.95rem; font-weight:800; white-space:nowrap; }
-    .ledger-col.debit .ledger-row-val { color:var(--status-confirmed); }
-    .ledger-col.credit .ledger-row-val { color:var(--status-cancelled); }
-    .ledger-total-row { padding:14px 18px; border-top:1.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:800; }
-    .ledger-col.debit .ledger-total-row { background:rgba(27,127,74,0.06); color:var(--status-confirmed); }
-    .ledger-col.credit .ledger-total-row { background:rgba(192,57,43,0.06); color:var(--status-cancelled); }
-    .ledger-total-val { font-size:1.25rem; }
+    /* ── ANALYTICS DEBIT / CREDIT COLUMNS ──────────── */
+    .dc-wrap { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; align-items:start; }
+    @media (max-width:900px) { .dc-wrap { grid-template-columns:1fr; } }
+    .dc-col { border:1.5px solid var(--border); border-radius:14px; padding:16px; background:var(--input-bg); }
+    .dc-col.debit { border-top:4px solid var(--status-confirmed); }
+    .dc-col.credit { border-top:4px solid var(--status-cancelled); }
+    .dc-col-hdr { font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    .dc-col.debit .dc-col-hdr { color:var(--status-confirmed); }
+    .dc-col.credit .dc-col-hdr { color:var(--status-cancelled); }
+    .dc-col .analytics-grid { grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin-bottom:0; }
+    .dc-col.debit .stat-card .stat-val { color:var(--status-confirmed); }
+    .dc-col.credit .stat-card .stat-val { color:var(--status-cancelled); }
     .payout-toggle-btn { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:0.7rem; font-weight:700; cursor:pointer; border:1.5px solid; font-family:inherit; transition:all 0.18s; white-space:nowrap; }
     .payout-toggle-btn.unpaid { background:rgba(192,57,43,0.1); color:var(--status-cancelled); border-color:rgba(192,57,43,0.35); }
     .payout-toggle-btn.unpaid:hover { background:var(--status-confirmed); color:#FFF; border-color:var(--status-confirmed); }
     .payout-toggle-btn.paid { background:rgba(27,127,74,0.12); color:var(--status-confirmed); border-color:rgba(27,127,74,0.35); }
     .payout-toggle-btn.paid:hover { background:rgba(192,57,43,0.12); color:var(--status-cancelled); border-color:rgba(192,57,43,0.35); }
-    .ledger-mini-btn { background:var(--bg-card); border:1px solid var(--border-gold); color:var(--gold); border-radius:6px; padding:2px 8px; font-size:0.66rem; font-weight:700; cursor:pointer; font-family:inherit; transition:all 0.15s; }
-    .ledger-mini-btn:hover { background:var(--gold); color:#FFF; }
 
     /* ── MODAL ──────────────────────────────────────── */
     .modal-overlay { position:fixed; inset:0; background:rgba(30,28,26,0.45); backdrop-filter:blur(5px); z-index:1000; display:none; justify-content:center; align-items:center; padding:20px; }
@@ -1141,191 +1122,46 @@
       <!-- TAB: ANALYTICS -->
       <div id="analytics-tab" class="tab-content">
         <div class="panel">
-          <div class="panel-title">
-            <span data-i18n="nav_analytics">Analytics</span>
-            <span style="font-size:0.75rem;font-family:'Outfit',sans-serif;font-weight:600;color:var(--text-muted);">Debit (Inflows) vs Credit (Outflows)</span>
+          <div class="panel-title" data-i18n="nav_analytics">Analytics</div>
+
+          <!-- Summary boxes -->
+          <div class="analytics-grid">
+            <div class="stat-card profit-card" onclick="showStatDetail('net-profit')" title="Click to see details"><span class="stat-val" id="stat-net-profit">€0</span><span class="stat-label" data-i18n="an_net">Net Profit</span><span class="stat-hint">Click to see breakdown</span></div>
+            <div class="stat-card paid-card" onclick="showStatDetail('net-profit')" title="Received minus Final Expenses"><span class="stat-val" id="stat-cash-profit">€0</span><span class="stat-label">Cash Profit Now</span><span class="stat-hint">Received − Final Expenses</span></div>
+            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see list"><span class="stat-val" id="stat-total">0</span><span class="stat-label" data-i18n="an_total">Total Bookings</span><span class="stat-hint">Click to see all</span></div>
+            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see list"><span class="stat-val" id="stat-completed">0</span><span class="stat-label" data-i18n="an_completed">Completed Transfers</span><span class="stat-hint">Click to see all</span></div>
           </div>
 
-          <!-- Top summary KPIs -->
-          <div class="ledger-summary-bar">
-            <div class="stat-card paid-card" onclick="showStatDetail('net-profit')" title="Received minus Final Expenses">
-              <span class="stat-val" id="stat-cash-profit">€0</span>
-              <span class="stat-label">Cash Profit Now</span>
-              <span class="stat-hint">Received − Final Expenses</span>
-            </div>
-            <div class="stat-card profit-card" onclick="showStatDetail('net-profit')" title="Total Debit minus Total Credit">
-              <span class="stat-val" id="stat-net-profit">€0</span>
-              <span class="stat-label" data-i18n="an_net">Projected Net Profit</span>
-              <span class="stat-hint">Total Debit − Total Credit</span>
-            </div>
-            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see all bookings">
-              <span class="stat-val" id="stat-total">0</span>
-              <span class="stat-label" data-i18n="an_total">Total Bookings</span>
-              <span class="stat-hint">Click to see all</span>
-            </div>
-            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see completed transfers">
-              <span class="stat-val" id="stat-completed">0</span>
-              <span class="stat-label" data-i18n="an_completed">Completed Transfers</span>
-              <span class="stat-hint">Click to see all</span>
-            </div>
-          </div>
-
-          <!-- Classic Two-Column Accounting Ledger -->
-          <div class="ledger-grid">
+          <!-- Left = DEBIT (Green) | Right = CREDIT (Red) using the exact same stat-card boxes -->
+          <div class="dc-wrap">
             <!-- LEFT: DEBIT (GREEN) -->
-            <div class="ledger-col debit">
-              <div class="ledger-col-header">
-                <div>
-                  <div class="ledger-col-title">Debit · Revenue</div>
-                  <div class="ledger-col-sub">Money In &amp; Receivables</div>
-                </div>
-                <span style="font-size:1.3rem;">＋</span>
+            <div class="dc-col debit">
+              <div class="dc-col-hdr">
+                <span>Debit · Revenue</span>
+                <span id="stat-total-debit">€0</span>
               </div>
-              <div class="ledger-col-body">
-                <div>
-                  <div class="ledger-section-title">
-                    <span>Already Received (Cash In)</span>
-                    <span style="color:var(--status-confirmed);" id="debit-received-pct">0%</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('paid')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Paid to You</span>
-                      <span class="ledger-row-meta" id="stat-paid-count">0 paid bookings</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-paid-rev">€0</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="ledger-section-title">
-                    <span>Future Revenue (Receivables)</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('unpaid')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Awaiting Payment</span>
-                      <span class="ledger-row-meta" id="stat-unpaid-count">Confirmed / Completed, unpaid</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-unpaid-rev">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('pending-rev')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Pending (Not Confirmed)</span>
-                      <span class="ledger-row-meta" id="stat-pending-count">0 pending bookings</span>
-                    </div>
-                    <span class="ledger-row-val" style="opacity:0.75;" id="stat-pending-rev">€0</span>
-                  </div>
-                </div>
-
-                <div style="margin-top:auto;">
-                  <div class="ledger-row clickable" onclick="showStatDetail('confirmed-rev')" style="border-style:dashed;">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Confirmed Revenue</span>
-                      <span class="ledger-row-meta">Received + Awaiting (excl. Pending/Cancelled)</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-confirmed-rev">€0</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ledger-total-row">
-                <span>Total Debit (Confirmed)</span>
-                <span class="ledger-total-val" id="stat-total-debit">€0</span>
+              <div class="analytics-grid">
+                <div class="stat-card" onclick="showStatDetail('confirmed-rev')" title="Click to see list"><span class="stat-val" id="stat-confirmed-rev">€0</span><span class="stat-label" data-i18n="an_conf_rev">Confirmed Revenue</span><span class="stat-hint">Click to see bookings</span></div>
+                <div class="stat-card paid-card" onclick="showStatDetail('paid')" title="Click to see list"><span class="stat-val" id="stat-paid-rev">€0</span><span class="stat-label" data-i18n="an_paid">✅ Paid to You</span><span class="stat-hint" id="stat-paid-count">Click to see bookings</span></div>
+                <div class="stat-card" onclick="showStatDetail('unpaid')" title="Click to see list"><span class="stat-val" id="stat-unpaid-rev">€0</span><span class="stat-label" data-i18n="an_awaiting">💳 Awaiting Payment</span><span class="stat-hint" id="stat-unpaid-count">Future revenue</span></div>
+                <div class="stat-card" onclick="showStatDetail('pending-rev')" title="Click to see list"><span class="stat-val" id="stat-pending-rev">€0</span><span class="stat-label">⏳ Pending Revenue</span><span class="stat-hint" id="stat-pending-count">Not yet confirmed</span></div>
               </div>
             </div>
 
             <!-- RIGHT: CREDIT (RED) -->
-            <div class="ledger-col credit">
-              <div class="ledger-col-header">
-                <div>
-                  <div class="ledger-col-title">Credit · Expenses</div>
-                  <div class="ledger-col-sub">Final Expenses &amp; Payables</div>
-                </div>
-                <span style="font-size:1.3rem;">−</span>
+            <div class="dc-col credit">
+              <div class="dc-col-hdr">
+                <span>Credit · Expenses &amp; Payables</span>
+                <span id="stat-total-credit">€0</span>
               </div>
-              <div class="ledger-col-body">
-                <div>
-                  <div class="ledger-section-title">
-                    <span>Final Expenses (Already Paid)</span>
-                    <span style="color:var(--status-cancelled);" id="stat-final-exp-badge">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('expenses')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">All Final Expenses</span>
-                      <span class="ledger-row-meta" id="stat-final-exp-count">0 expense records</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-total-expenses">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('rental')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Rental (Final Paid)</span>
-                      <span class="ledger-row-meta">Paid car rent in Expenses tab</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-rental-exp">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('commission')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Commissions (Final Paid)</span>
-                      <span class="ledger-row-meta">Paid commissions in Expenses tab</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-commission-exp">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('partner')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Partners (Final Paid)</span>
-                      <span class="ledger-row-meta">Paid partners in Expenses tab</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-partner-exp">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('other-expenses')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Fuel, Toll, Drivers &amp; Other</span>
-                      <span class="ledger-row-meta">Operating costs in Expenses tab</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-other-exp">€0</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="ledger-section-title">
-                    <span>Accounts Payable (Unpaid Payouts)</span>
-                    <button type="button" class="ledger-mini-btn" onclick="showStatDetail('payouts')">Manage all</button>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('payouts-v5')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Rented Car · V-Class 5</span>
-                      <span class="ledger-row-meta" id="stat-v5-meta">0 unpaid payouts</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <span class="ledger-row-val" id="stat-v5-payable">€0</span>
-                    </div>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('payouts-v6')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Rented Car · V-Class 6</span>
-                      <span class="ledger-row-meta" id="stat-v6-meta">0 unpaid payouts</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <span class="ledger-row-val" id="stat-v6-payable">€0</span>
-                    </div>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('payouts')">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Other Unpaid Payouts</span>
-                      <span class="ledger-row-meta" id="stat-other-pay-meta">Other rental / partner / commission</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-other-payable">€0</span>
-                  </div>
-                  <div class="ledger-row clickable" onclick="showStatDetail('payouts')" style="border-style:dashed;">
-                    <div class="ledger-row-left">
-                      <span class="ledger-row-name">Total Accounts Payable</span>
-                      <span class="ledger-row-meta">Toggle payouts to move into Final Expenses</span>
-                    </div>
-                    <span class="ledger-row-val" id="stat-total-payouts">€0</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ledger-total-row">
-                <span>Total Credit (Paid + Payable)</span>
-                <span class="ledger-total-val" id="stat-total-credit">€0</span>
+              <div class="analytics-grid">
+                <div class="stat-card expense-card" onclick="showStatDetail('expenses')" title="Click to see list"><span class="stat-val" id="stat-total-expenses">€0</span><span class="stat-label" data-i18n="an_expenses">📉 Total Expenses</span><span class="stat-hint">Final paid expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('commission')" title="Click to see list"><span class="stat-val" id="stat-commission-exp">€0</span><span class="stat-label" data-i18n="an_commission">💸 Commissions</span><span class="stat-hint">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('rental')" title="Click to see list"><span class="stat-val" id="stat-rental-exp">€0</span><span class="stat-label" data-i18n="an_rental">🏠 Rental</span><span class="stat-hint">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('partner')" title="Click to see list"><span class="stat-val" id="stat-partner-exp">€0</span><span class="stat-label" data-i18n="an_partner">🤝 Partners</span><span class="stat-hint">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts')" title="Click to see payout breakdown"><span class="stat-val" id="stat-total-payouts">€0</span><span class="stat-label">💸 Payouts</span><span class="stat-hint">Click to toggle → expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v5')" title="Click to pay V-Class 5 rent"><span class="stat-val" id="stat-v5-payable">€0</span><span class="stat-label">🏠 V-Class 5 Payable</span><span class="stat-hint" id="stat-v5-meta">0 unpaid</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v6')" title="Click to pay V-Class 6 rent"><span class="stat-val" id="stat-v6-payable">€0</span><span class="stat-label">🏠 V-Class 6 Payable</span><span class="stat-hint" id="stat-v6-meta">0 unpaid</span></div>
               </div>
             </div>
           </div>
