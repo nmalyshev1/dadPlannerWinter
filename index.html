@@ -1621,6 +1621,7 @@ document.addEventListener('keydown',e=>{
 const appKey='jbhdoggn', listKey='vtransfer_winter_master_ids', expListKey='vtransfer_winter_master_expense_ids';
 const legacyListKey='vtransfer_winter_booking_ids', legacyExpListKey='vtransfer_winter_expense_ids';
 const delListKey='vtransfer_winter_deleted_booking_ids', expDelListKey='vtransfer_winter_deleted_expense_ids';
+const REV_KEY='vtransfer_winter_sync_rev', LOCAL_REV_KEY='vtransfer_winter_local_rev';
 const COUNTER_KEY='vtransfer_winter_booking_counter', SETTINGS_KEY='vtransfer_winter_settings';
 
 function getDeletedBookingIds() {
@@ -2045,26 +2046,12 @@ function loadLocalData() {
   
   migrateBookings(bookings);
   
-  // Check if renumbering is needed (missing numbers, numbers >= 1000, duplicates, or gaps)
-  if(bookings.length > 0) {
-    let needsRenumber = false;
-    const seen = new Set();
-    bookings.forEach(b => {
-      if(!b.bookingNumber || b.bookingNumber >= 1000 || seen.has(b.bookingNumber)) needsRenumber = true;
-      seen.add(b.bookingNumber);
-    });
-    if(needsRenumber) {
-      renumberBookingsChronologically(true);
-    } else {
-      let mx = 0;
-      bookings.forEach(b => { if(b.bookingNumber > mx) mx = b.bookingNumber; });
-      nextNum = mx + 1;
-      localStorage.setItem(COUNTER_KEY, nextNum);
-    }
-  } else {
-    nextNum = 1;
-    localStorage.setItem(COUNTER_KEY, 1);
-  }
+  // NEVER auto-renumber on load: it stamped every local copy as "just edited" and
+  // let stale devices overwrite newer cloud data. Just compute the next free number.
+  let mx = 0;
+  bookings.forEach(b => { const n = parseInt(b.bookingNumber) || 0; if(n > mx && n < 100000) mx = n; });
+  nextNum = mx + 1;
+  localStorage.setItem(COUNTER_KEY, nextNum);
 }
 function saveLocalData() { localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings)); renderAll(); }
 function saveExpenses() {
@@ -2319,11 +2306,21 @@ async function fetchFallbackList(keyName) {
   }
 }
 
-async function syncNow(silent=false) {
+function bumpCloudRev() {
+  const rev = String(Date.now());
+  localStorage.setItem(LOCAL_REV_KEY, rev);
+  kvSet(REV_KEY, rev, 2).catch(() => {});
+}
+
+async function syncNow(silent=false, forceFull=false) {
   if (isSyncing) return;
   isSyncing = true;
   setSyncIndicator('pending', currentLang==='ru' ? 'Синхр...' : 'Syncing...');
   try {
+    const cloudRevRaw = await kvGet(REV_KEY).catch(() => '');
+    const cloudRev = typeof cloudRevRaw === 'string' ? cloudRevRaw.replace(/^"+|"+$/g, '').trim() : '';
+    const localRev = localStorage.getItem(LOCAL_REV_KEY) || '';
+
     const masterBIds = await fetchListFromCloud(listKey);
     const legacyBIds = await fetchListFromCloud(legacyListKey);
     const masterEIds = await fetchListFromCloud(expListKey);
@@ -2357,23 +2354,44 @@ async function syncNow(silent=false) {
     bookings = bookings.filter(b => b && b.id && !allDelB.includes(b.id));
     expenses = expenses.filter(e => e && e.id && !allDelE.includes(e.id));
 
-    // Download bookings sequentially through throttled queue (with live progress)
+    // Decide which bookings to fetch:
+    // - Always fetch any ID missing locally (instant pickup of new bookings on mobile/other devices!)
+    // - Also fetch all IDs when forced, first sync, or cloud revision changed (picks up edits)
+    const localBIdSet = new Set(bookings.map(b => b.id));
+    const missingBIds = activeBIds.filter(id => !localBIdSet.has(id));
+    const needFullB = forceFull || !silent || !localRev || (cloudRev && cloudRev !== localRev);
+    const bIdsToFetch = needFullB ? activeBIds : missingBIds;
+
+    // Fetch missing IDs FIRST so new bookings appear on screen immediately, then the rest
+    const orderedFetchB = [...missingBIds, ...bIdsToFetch.filter(id => !missingBIds.includes(id))];
     const cb = [];
-    for (let i = 0; i < activeBIds.length; i++) {
-      if (activeBIds.length > 5) {
-        setSyncIndicator('pending', `${currentLang==='ru'?'Синхр':'Sync'} ${i+1}/${activeBIds.length}...`);
+    for (let i = 0; i < orderedFetchB.length; i++) {
+      if (orderedFetchB.length > 2) {
+        setSyncIndicator('pending', `${currentLang==='ru'?'Синхр':'Sync'} ${i+1}/${orderedFetchB.length}...`);
       }
-      const item = await fetchBookingById(activeBIds[i]);
-      if (item) cb.push(item);
+      const item = await fetchBookingById(orderedFetchB[i]);
+      if (item) {
+        cb.push(item);
+        // Incremental merge + render every 5 new items so mobile sees data immediately
+        if (!localBIdSet.has(item.id)) {
+          bookings.push(item);
+          localBIdSet.add(item.id);
+          if (cb.length % 5 === 0) {
+            localStorage.setItem('vtransfer_winter_bookings', JSON.stringify(bookings));
+            renderAll();
+          }
+        }
+      }
     }
 
-    // Download expenses sequentially through throttled queue
+    // Download expenses (missing always, all if rev changed or forced)
+    const localEIdSet = new Set(expenses.map(e => e.id));
+    const missingEIds = activeEIds.filter(id => !localEIdSet.has(id));
+    const eIdsToFetch = (eIds !== null) ? (needFullB ? activeEIds : missingEIds) : [];
     const ce = [];
-    if (eIds !== null) {
-      for (let i = 0; i < activeEIds.length; i++) {
-        const item = await fetchExpenseById(activeEIds[i]);
-        if (item) ce.push(item);
-      }
+    for (let i = 0; i < eIdsToFetch.length; i++) {
+      const item = await fetchExpenseById(eIdsToFetch[i]);
+      if (item) ce.push(item);
     }
 
     // Merge bookings (never delete local records unless explicitly in allDelB)
@@ -2442,6 +2460,11 @@ async function syncNow(silent=false) {
     // Upload missing/newer items sequentially, then union IDs into cloud master list
     if (toUploadB.length) await uploadBookingsBatch(toUploadB, false);
     if (toUploadE.length) await uploadExpensesBatch(toUploadE, false);
+    if (toUploadB.length || toUploadE.length) {
+      bumpCloudRev();
+    } else if (cloudRev) {
+      localStorage.setItem(LOCAL_REV_KEY, cloudRev);
+    }
 
     const now=new Date(),ts=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     setSyncIndicator('online',`${currentLang==='ru'?'Синхр.':'Synced'} ${ts}`);
@@ -2489,7 +2512,9 @@ function pushToCloud(b) {
   const delB = getDeletedBookingIds();
   if (delB.includes(b.id)) return;
   saveBookingToCloud(b, true).then(ok => {
-    if (ok) queueListUpdate(listKey, [b.id], getDeletedBookingIds());
+    if (ok) {
+      queueListUpdate(listKey, [b.id], getDeletedBookingIds()).then(() => bumpCloudRev());
+    }
   }).catch(() => {});
 }
 
@@ -2543,7 +2568,7 @@ function pushExpenseToCloud(exp) {
   const delE = getDeletedExpenseIds();
   if (delE.includes(exp.id)) return;
   saveExpenseToCloud(exp, true).then(ok=>{
-    if (ok) queueListUpdate(expListKey, [exp.id], getDeletedExpenseIds());
+    if (ok) queueListUpdate(expListKey, [exp.id], getDeletedExpenseIds()).then(() => bumpCloudRev());
   }).catch(()=>{});
 }
 
@@ -2572,11 +2597,19 @@ function pushAllToCloud(skipConfirm = false) {
 }
 
 function fullSyncFromCloud(silent=false) {
-  syncNow(silent);
+  syncNow(silent, true);
 }
+let _visSyncBound = false;
 function startAutoSync() {
   if(autoSyncTimer)clearInterval(autoSyncTimer);
-  autoSyncTimer=setInterval(()=>syncNow(true),30000);
+  autoSyncTimer=setInterval(()=>syncNow(true, false),25000);
+  if (!_visSyncBound) {
+    _visSyncBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncNow(true, false);
+    });
+    window.addEventListener('online', () => syncNow(true, false));
+  }
 }
 
 // ═══════════════════════════════════════════════════
@@ -3802,10 +3835,7 @@ function deleteBooking(id){
     bookings.splice(i,1); saveLocalData(); renderAll();
     addDeletedBookingId(id);
     wipeBookingFromCloud(id);
-    fetchListFromCloud(listKey).then(list => {
-      const updatedList = list.filter(x=>x!==id);
-      saveListToCloud(listKey, updatedList);
-    }).catch(()=>{});
+    queueListUpdate(listKey, [], [id]).then(() => bumpCloudRev());
     showToast(currentLang==='ru'?'Заказ удалён':'Booking deleted');
   }
 }
@@ -3865,10 +3895,7 @@ function deleteExpense(id){
   updateAnalytics();
   addDeletedExpenseId(id);
   wipeExpenseFromCloud(id);
-  fetchListFromCloud(expListKey).then(list => {
-    const updatedList = list.filter(x=>x!==id);
-    saveListToCloud(expListKey, updatedList);
-  }).catch(()=>{});
+  queueListUpdate(expListKey, [], [id]).then(() => bumpCloudRev());
   showToast(currentLang==='ru'?'Удалено':'Deleted');
 }
 function clearExpenseFilters(){document.getElementById('exp-filter-cat').value='ALL';document.getElementById('exp-filter-month').value='';renderExpenses();}
@@ -4107,10 +4134,7 @@ function deleteExpenseFromAnalytics(id, currentType){
   updateAnalytics();
   addDeletedExpenseId(id);
   wipeExpenseFromCloud(id);
-  fetchListFromCloud(expListKey).then(list => {
-    const updatedList = list.filter(x => x !== id);
-    saveListToCloud(expListKey, updatedList);
-  }).catch(()=>{});
+  queueListUpdate(expListKey, [], [id]).then(() => bumpCloudRev());
   showToast(currentLang==='ru'?'Расход/Комиссия удалена':'Single cost/commission deleted');
   if(currentType) showStatDetail(currentType);
 }
@@ -4123,10 +4147,7 @@ function deleteBookingFromAnalytics(id, currentType){
     saveLocalData();
     addDeletedBookingId(id);
     wipeBookingFromCloud(id);
-    fetchListFromCloud(listKey).then(list => {
-      const updatedList = list.filter(x => x !== id);
-      saveListToCloud(listKey, updatedList);
-    }).catch(()=>{});
+    queueListUpdate(listKey, [], [id]).then(() => bumpCloudRev());
     renderAll();
     showToast('Booking deleted');
     if(currentType) showStatDetail(currentType);
