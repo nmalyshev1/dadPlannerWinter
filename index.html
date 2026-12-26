@@ -797,13 +797,13 @@
             <table class="excel-table" id="excel-table">
               <thead><tr>
                 <th onclick="sortTable('bookingNumber')" class="text-center">#</th>
-                <th onclick="sortTable('name')">Client</th>
-                <th onclick="sortTable('datetime')">Trip &amp; Destination</th>
-                <th onclick="sortTable('passengers')" class="text-center">Clients</th>
-                <th class="hide-mobile">Car · Driver</th>
-                <th onclick="sortTable('price')" class="text-center">Price / Payment</th>
-                <th class="text-center">Status</th>
-                <th class="text-center">Actions</th>
+                <th onclick="sortTable('name')" data-i18n="th_client">Client</th>
+                <th onclick="sortTable('datetime')" data-i18n="th_trip_dest">Trip &amp; Destination</th>
+                <th onclick="sortTable('passengers')" class="text-center" data-i18n="th_clients">Clients</th>
+                <th class="hide-mobile" data-i18n="th_car_driver">Car · Driver</th>
+                <th onclick="sortTable('price')" class="text-center" data-i18n="th_price_pay">Price / Payment</th>
+                <th class="text-center" data-i18n="f_status">Status</th>
+                <th class="text-center" data-i18n="th_actions">Actions</th>
               </tr></thead>
               <tbody id="excel-table-body"></tbody>
             </table>
@@ -820,25 +820,25 @@
           <!-- Top Alpinbus title banner -->
           <div class="alpinbus-page-title-banner">
             <div style="display:flex;align-items:center;gap:12px;">
-              <button type="button" class="alpinbus-print-btn" onclick="switchTab('excel-tab',document.getElementById('nav-excel'))">← Menu</button>
+              <button type="button" class="alpinbus-print-btn" onclick="switchTab('excel-tab',document.getElementById('nav-excel'))" data-i18n="cal_back_menu">← Menu</button>
               <h2 id="alpinbus-day-title">Transfer calendar for Sun 09 Aug 2026</h2>
             </div>
-            <button type="button" class="alpinbus-print-btn" onclick="window.print()">Print timetable</button>
+            <button type="button" class="alpinbus-print-btn" onclick="window.print()" data-i18n="cal_print">Print timetable</button>
           </div>
 
           <!-- Date control sub-bar with Day | Week | Month pressable words -->
           <div class="alpinbus-date-control-bar">
-            <span class="alpinbus-day-label">Period:</span>
+            <span class="alpinbus-day-label" data-i18n="cal_period">Period:</span>
             <button type="button" class="alpinbus-date-arrow" onclick="prevPeriod()" title="Previous period">◀</button>
             <input type="date" id="alpinbus-date-picker" class="alpinbus-date-input" onchange="onAlpinbusDateChange(this.value)">
             <button type="button" class="alpinbus-date-arrow" onclick="nextPeriod()" title="Next period">▶</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="goToToday()" style="margin-left:8px;font-size:0.75rem;padding:3px 10px;">Today</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToToday()" style="margin-left:8px;font-size:0.75rem;padding:3px 10px;" data-i18n="cal_today">Today</button>
             
             <!-- Pressable Words for Day, Week, Month -->
             <div class="cal-view-words" style="margin-left:auto;">
-              <button type="button" class="cal-view-word-btn active" id="cal-day-btn" onclick="setCalView('day')">Day</button>
-              <button type="button" class="cal-view-word-btn" id="cal-week-btn" onclick="setCalView('week')">Week</button>
-              <button type="button" class="cal-view-word-btn" id="cal-month-btn" onclick="setCalView('month')">Month</button>
+              <button type="button" class="cal-view-word-btn active" id="cal-day-btn" onclick="setCalView('day')" data-i18n="cal_day">Day</button>
+              <button type="button" class="cal-view-word-btn" id="cal-week-btn" onclick="setCalView('week')" data-i18n="cal_week">Week</button>
+              <button type="button" class="cal-view-word-btn" id="cal-month-btn" onclick="setCalView('month')" data-i18n="cal_month">Month</button>
             </div>
           </div>
 
@@ -1126,10 +1126,8 @@
 
           <!-- Summary boxes -->
           <div class="analytics-grid">
-            <div class="stat-card profit-card" onclick="showStatDetail('net-profit')" title="Click to see details"><span class="stat-val" id="stat-net-profit">€0</span><span class="stat-label" data-i18n="an_net">Net Profit</span><span class="stat-hint">Click to see breakdown</span></div>
-            <div class="stat-card paid-card" onclick="showStatDetail('net-profit')" title="Received minus Final Expenses"><span class="stat-val" id="stat-cash-profit">€0</span><span class="stat-label">Cash Profit Now</span><span class="stat-hint">Received − Final Expenses</span></div>
-            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see list"><span class="stat-val" id="stat-total">0</span><span class="stat-label" data-i18n="an_total">Total Bookings</span><span class="stat-hint">Click to see all</span></div>
-            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see list"><span class="stat-val" id="stat-completed">0</span><span class="stat-label" data-i18n="an_completed">Completed Transfers</span><span class="stat-hint">Click to see all</span></div>
+            <div class="stat-card" onclick="showStatDetail('all-bookings')" title="Click to see list"><span class="stat-val" id="stat-total">0</span><span class="stat-label" data-i18n="an_total">Total Bookings</span><span class="stat-hint" data-i18n="an_click_all">Click to see all</span></div>
+            <div class="stat-card" onclick="showStatDetail('completed')" title="Click to see list"><span class="stat-val" id="stat-completed">0</span><span class="stat-label" data-i18n="an_completed">Completed Transfers</span><span class="stat-hint" data-i18n="an_click_all">Click to see all</span></div>
           </div>
 
           <!-- Left = DEBIT (Green) | Right = CREDIT (Red) using the exact same stat-card boxes -->
@@ -1137,30 +1135,32 @@
             <!-- LEFT: DEBIT (GREEN) -->
             <div class="dc-col debit">
               <div class="dc-col-hdr">
-                <span>Debit · Revenue</span>
+                <span data-i18n="an_debit_hdr">Debit · Revenue</span>
                 <span id="stat-total-debit">€0</span>
               </div>
               <div class="analytics-grid">
-                <div class="stat-card" onclick="showStatDetail('confirmed-rev')" title="Click to see list"><span class="stat-val" id="stat-confirmed-rev">€0</span><span class="stat-label" data-i18n="an_conf_rev">Confirmed Revenue</span><span class="stat-hint">Click to see bookings</span></div>
-                <div class="stat-card paid-card" onclick="showStatDetail('paid')" title="Click to see list"><span class="stat-val" id="stat-paid-rev">€0</span><span class="stat-label" data-i18n="an_paid">✅ Paid to You</span><span class="stat-hint" id="stat-paid-count">Click to see bookings</span></div>
-                <div class="stat-card" onclick="showStatDetail('unpaid')" title="Click to see list"><span class="stat-val" id="stat-unpaid-rev">€0</span><span class="stat-label" data-i18n="an_awaiting">💳 Awaiting Payment</span><span class="stat-hint" id="stat-unpaid-count">Future revenue</span></div>
+                <div class="stat-card" onclick="showStatDetail('confirmed-rev')" title="Click to see list"><span class="stat-val" id="stat-confirmed-rev">€0</span><span class="stat-label" data-i18n="an_conf_rev">Confirmed Revenue</span><span class="stat-hint" data-i18n="an_click_bookings">Click to see bookings</span></div>
+                <div class="stat-card paid-card" onclick="showStatDetail('paid')" title="Click to see list"><span class="stat-val" id="stat-paid-rev">€0</span><span class="stat-label" data-i18n="an_paid">Paid to You</span><span class="stat-hint" id="stat-paid-count">Click to see bookings</span></div>
+                <div class="stat-card" onclick="showStatDetail('unpaid')" title="Click to see list"><span class="stat-val" id="stat-unpaid-rev">€0</span><span class="stat-label" data-i18n="an_awaiting">Awaiting Payment</span><span class="stat-hint" id="stat-unpaid-count">Future revenue</span></div>
               </div>
             </div>
 
             <!-- RIGHT: CREDIT (RED) -->
             <div class="dc-col credit">
               <div class="dc-col-hdr">
-                <span>Credit · Expenses &amp; Payables</span>
+                <span data-i18n="an_credit_hdr">Credit · Expenses &amp; Payables</span>
                 <span id="stat-total-credit">€0</span>
               </div>
               <div class="analytics-grid">
-                <div class="stat-card expense-card" onclick="showStatDetail('expenses')" title="Click to see list"><span class="stat-val" id="stat-total-expenses">€0</span><span class="stat-label" data-i18n="an_expenses">📉 Total Expenses</span><span class="stat-hint">Final paid expenses</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('commission')" title="Click to see list"><span class="stat-val" id="stat-commission-exp">€0</span><span class="stat-label" data-i18n="an_commission">💸 Commissions</span><span class="stat-hint">Click to see expenses</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('rental')" title="Click to see list"><span class="stat-val" id="stat-rental-exp">€0</span><span class="stat-label" data-i18n="an_rental">🏠 Rental</span><span class="stat-hint">Click to see expenses</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('partner')" title="Click to see list"><span class="stat-val" id="stat-partner-exp">€0</span><span class="stat-label" data-i18n="an_partner">🤝 Partners</span><span class="stat-hint">Click to see expenses</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('payouts')" title="Click to see payout breakdown"><span class="stat-val" id="stat-total-payouts">€0</span><span class="stat-label">💸 Payouts</span><span class="stat-hint">Click to toggle → expenses</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v5')" title="Click to pay V-Class 5 rent"><span class="stat-val" id="stat-v5-payable">€0</span><span class="stat-label">🏠 V-Class 5 Payable</span><span class="stat-hint" id="stat-v5-meta">0 unpaid</span></div>
-                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v6')" title="Click to pay V-Class 6 rent"><span class="stat-val" id="stat-v6-payable">€0</span><span class="stat-label">🏠 V-Class 6 Payable</span><span class="stat-hint" id="stat-v6-meta">0 unpaid</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('expenses')" title="Click to see list"><span class="stat-val" id="stat-total-expenses">€0</span><span class="stat-label" data-i18n="an_expenses">Total Expenses</span><span class="stat-hint" data-i18n="an_final_paid">Final paid expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('commission')" title="Click to see list"><span class="stat-val" id="stat-commission-exp">€0</span><span class="stat-label" data-i18n="an_commission">Commissions</span><span class="stat-hint" data-i18n="an_click_expenses">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('rental')" title="Click to see list"><span class="stat-val" id="stat-rental-exp">€0</span><span class="stat-label" data-i18n="an_rental">Rental</span><span class="stat-hint" data-i18n="an_click_expenses">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('partner')" title="Click to see list"><span class="stat-val" id="stat-partner-exp">€0</span><span class="stat-label" data-i18n="an_partner">Partners</span><span class="stat-hint" data-i18n="an_click_expenses">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('driver1')" title="Click to see list"><span class="stat-val" id="stat-driver1-exp">€0</span><span class="stat-label" data-i18n="an_driver1">Driver 1 Salary</span><span class="stat-hint" data-i18n="an_click_expenses">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('driver2')" title="Click to see list"><span class="stat-val" id="stat-driver2-exp">€0</span><span class="stat-label" data-i18n="an_driver2">Driver 2 Salary</span><span class="stat-hint" data-i18n="an_click_expenses">Click to see expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts')" title="Click to see payout breakdown"><span class="stat-val" id="stat-total-payouts">€0</span><span class="stat-label" data-i18n="an_payouts">Payouts</span><span class="stat-hint" data-i18n="an_toggle_hint">Click to toggle → expenses</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v5')" title="Click to pay V-Class 5 rent"><span class="stat-val" id="stat-v5-payable">€0</span><span class="stat-label" data-i18n="an_v5_payable">V-Class 5 Payable</span><span class="stat-hint" id="stat-v5-meta">0 unpaid</span></div>
+                <div class="stat-card expense-card" onclick="showStatDetail('payouts-v6')" title="Click to pay V-Class 6 rent"><span class="stat-val" id="stat-v6-payable">€0</span><span class="stat-label" data-i18n="an_v6_payable">V-Class 6 Payable</span><span class="stat-hint" id="stat-v6-meta">0 unpaid</span></div>
               </div>
             </div>
           </div>
@@ -1169,9 +1169,9 @@
           <div style="display:flex;flex-wrap:wrap;gap:11px;margin-top:14px;">
             <button class="btn btn-secondary" onclick="exportCSV()">📥 CSV</button>
             <button class="btn btn-secondary" onclick="exportJSON()">📥 JSON</button>
-            <label class="btn btn-secondary" style="cursor:pointer;">📤 Import JSON<input type="file" id="import-json-file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
-            <button class="btn" style="background:linear-gradient(135deg,#2980b9,#1a5c8a);" onclick="pushAllToCloud()">☁️ Push All to Cloud</button>
-            <button class="btn btn-danger" style="margin-left:auto;" onclick="purgeAllData()">⚠️ Reset</button>
+            <label class="btn btn-secondary" style="cursor:pointer;"><span data-i18n="btn_import_json">📤 Import JSON</span><input type="file" id="import-json-file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+            <button class="btn" style="background:linear-gradient(135deg,#2980b9,#1a5c8a);" onclick="pushAllToCloud()" data-i18n="btn_push_cloud">☁️ Push All to Cloud</button>
+            <button class="btn btn-danger" style="margin-left:auto;" onclick="purgeAllData()" data-i18n="btn_reset">⚠️ Reset</button>
           </div>
         </div>
       </div>
@@ -1443,6 +1443,16 @@ const LANG = {
     an_awaiting:'Awaiting Payment', an_expenses:'Total Expenses', an_commission:'Commissions Paid',
     an_rental:'Rental Costs', an_partner:'Partner Costs', an_total:'Total Bookings',
     an_completed:'Completed Transfers',
+    an_debit_hdr:'Debit · Revenue', an_credit_hdr:'Credit · Expenses & Payables',
+    an_driver1:'Driver 1 Salary', an_driver2:'Driver 2 Salary',
+    an_payouts:'Payouts', an_v5_payable:'V-Class 5 Payable', an_v6_payable:'V-Class 6 Payable',
+    an_click_all:'Click to see all', an_click_bookings:'Click to see bookings',
+    an_click_expenses:'Click to see expenses', an_final_paid:'Final paid expenses',
+    an_toggle_hint:'Click to toggle → expenses',
+    th_client:'Client', th_trip_dest:'Trip & Destination', th_clients:'Clients',
+    th_car_driver:'Car · Driver', th_price_pay:'Price / Payment',
+    cal_back_menu:'← Menu', cal_print:'Print timetable', cal_period:'Period:', cal_day:'Day',
+    btn_import_json:'📤 Import JSON', btn_push_cloud:'☁️ Push All to Cloud', btn_reset:'⚠️ Reset',
     set_vehicles:'Vehicles', set_drivers:'Drivers', set_partners:'Partners',
     set_vname:'Vehicle Name', set_plate:'Plate Number', set_dname:'Driver Name', set_pname:'Partner Name',
     set_add_vehicle:'Add Vehicle', set_add_driver:'Add Driver', set_add_partner:'Add Partner',
@@ -1487,6 +1497,16 @@ const LANG = {
     an_awaiting:'Ожидает оплаты', an_expenses:'Всего расходов', an_commission:'Комиссии',
     an_rental:'Аренда авто', an_partner:'Партнёры', an_total:'Всего заказов',
     an_completed:'Завершённых трансферов',
+    an_debit_hdr:'Дебет · Доходы', an_credit_hdr:'Кредит · Расходы и долги',
+    an_driver1:'Зарплата водителя 1', an_driver2:'Зарплата водителя 2',
+    an_payouts:'Выплаты (долг)', an_v5_payable:'Долг V-Class 5', an_v6_payable:'Долг V-Class 6',
+    an_click_all:'Нажмите, чтобы открыть', an_click_bookings:'Нажмите для списка',
+    an_click_expenses:'Нажмите для расходов', an_final_paid:'Оплаченные расходы',
+    an_toggle_hint:'Нажмите → в расходы',
+    th_client:'Клиент', th_trip_dest:'Поездка и маршрут', th_clients:'Пасс.',
+    th_car_driver:'Авто · Водитель', th_price_pay:'Цена / Оплата',
+    cal_back_menu:'← Меню', cal_print:'Печать расписания', cal_period:'Период:', cal_day:'День',
+    btn_import_json:'📤 Импорт JSON', btn_push_cloud:'☁️ Загрузить всё в облако', btn_reset:'⚠️ Сброс',
     set_vehicles:'Автомобили', set_drivers:'Водители', set_partners:'Партнёры',
     set_vname:'Название авт.', set_plate:'Гос. номер', set_dname:'Имя водителя', set_pname:'Название партнёра',
     set_add_vehicle:'Добавить авт.', set_add_driver:'Добавить водителя', set_add_partner:'Добавить партнёра',
@@ -1535,7 +1555,7 @@ function changeLang(lang) {
   currentLang = lang;
   localStorage.setItem('vtransfer_winter_lang', currentLang);
   applyTranslations();
-  renderSettings();
+  renderAll();
 }
 
 // ═══════════════════════════════════════════════════
@@ -2103,51 +2123,83 @@ function setSyncIndicator(st,txt) {
 }
 
 // ═══════════════════════════════════════════════════
-// SYNC (retry-safe, serialized list union, archive-safe)
+// SYNC (throttled queue, retry-safe, NO stale fallback)
 // ═══════════════════════════════════════════════════
 let isSyncing = false;
 let listWriteChain = Promise.resolve();
 
-function kvGet(keyName, retries=2) {
+// Global concurrency limiter so keyvalue.immanuel.co doesn't return 503
+let _kvActive = 0;
+const _kvMaxConcurrent = 2;
+const _kvMinGapMs = 120;
+const _kvQueue = [];
+let _kvLastStart = 0;
+
+function _kvSchedule(taskFn) {
+  return new Promise((resolve, reject) => {
+    _kvQueue.push({ taskFn, resolve, reject });
+    _kvDrain();
+  });
+}
+function _kvDrain() {
+  if (_kvActive >= _kvMaxConcurrent || !_kvQueue.length) return;
+  const now = Date.now();
+  const wait = Math.max(0, _kvMinGapMs - (now - _kvLastStart));
+  if (wait > 0) { setTimeout(_kvDrain, wait); return; }
+  const item = _kvQueue.shift();
+  _kvActive++;
+  _kvLastStart = Date.now();
+  item.taskFn()
+    .then(item.resolve, item.reject)
+    .finally(() => { _kvActive--; _kvDrain(); });
+}
+
+function kvGet(keyName, retries=4) {
   const url = `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${appKey}/${keyName}`;
-  return fetch(url, { cache: 'no-store' })
-    .then(r => {
+  const attempt = (left) => _kvSchedule(() =>
+    fetch(url, { cache: 'no-store' }).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     })
-    .catch(err => {
-      if (retries > 0) {
-        return new Promise(res => setTimeout(res, 400 * (3 - retries))).then(() => kvGet(keyName, retries - 1));
-      }
-      throw err;
-    });
+  ).catch(err => {
+    if (left > 0) {
+      const delay = [500, 1000, 1800, 3000][Math.min(3, 4 - left)];
+      return new Promise(res => setTimeout(res, delay)).then(() => attempt(left - 1));
+    }
+    throw err;
+  });
+  return attempt(retries);
 }
 
-function kvSet(keyName, value, retries=2) {
+function kvSet(keyName, value, retries=4) {
   const url = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${appKey}/${keyName}/${value}`;
-  return fetch(url, { method: 'POST', headers: { 'Content-Length': '0' } })
-    .then(r => {
+  const attempt = (left) => _kvSchedule(() =>
+    fetch(url, { method: 'POST', headers: { 'Content-Length': '0' } }).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return true;
     })
-    .catch(err => {
-      if (retries > 0) {
-        return new Promise(res => setTimeout(res, 450 * (3 - retries))).then(() => kvSet(keyName, value, retries - 1));
-      }
-      return false;
-    });
+  ).catch(() => {
+    if (left > 0) {
+      const delay = [500, 1000, 1800, 3000][Math.min(3, 4 - left)];
+      return new Promise(res => setTimeout(res, delay)).then(() => attempt(left - 1));
+    }
+    return false;
+  });
+  return attempt(retries);
 }
 
 function queueListUpdate(keyName, addIds, removeIds=[]) {
   listWriteChain = listWriteChain.then(async () => {
     const cloudList = await fetchListFromCloud(keyName);
+    // CRITICAL: if cloud fetch failed (null), abort instead of overwriting with partial list
+    if (cloudList === null) return null;
     const removeSet = new Set((removeIds || []).filter(Boolean));
-    const merged = [...new Set([...(cloudList || []), ...(addIds || [])].filter(id => id && id !== '[object Object]' && !removeSet.has(id)))];
+    const merged = [...new Set([...cloudList, ...(addIds || [])].filter(id => id && id !== '[object Object]' && !removeSet.has(id)))];
     if (merged.length !== cloudList.length || merged.some((id, i) => id !== cloudList[i])) {
       await saveListToCloud(keyName, merged);
     }
     return merged;
-  }).catch(() => []);
+  }).catch(() => null);
   return listWriteChain;
 }
 
@@ -2155,11 +2207,9 @@ async function uploadBookingsBatch(list, touchUpdatedAt=false) {
   const items = (list || []).filter(b => b && b.id);
   if (!items.length) return [];
   const uploadedIds = [];
-  const batchSize = 2;
-  for (let i = 0; i < items.length; i += batchSize) {
-    const slice = items.slice(i, i + batchSize);
-    const results = await Promise.all(slice.map(b => saveBookingToCloud(b, touchUpdatedAt)));
-    results.forEach((ok, idx) => { if (ok) uploadedIds.push(slice[idx].id); });
+  for (let i = 0; i < items.length; i++) {
+    const ok = await saveBookingToCloud(items[i], touchUpdatedAt);
+    if (ok) uploadedIds.push(items[i].id);
   }
   if (uploadedIds.length) {
     await queueListUpdate(listKey, uploadedIds, getDeletedBookingIds());
@@ -2171,11 +2221,9 @@ async function uploadExpensesBatch(list, touchUpdatedAt=false) {
   const items = (list || []).filter(e => e && e.id);
   if (!items.length) return [];
   const uploadedIds = [];
-  const batchSize = 2;
-  for (let i = 0; i < items.length; i += batchSize) {
-    const slice = items.slice(i, i + batchSize);
-    const results = await Promise.all(slice.map(e => saveExpenseToCloud(e, touchUpdatedAt)));
-    results.forEach((ok, idx) => { if (ok) uploadedIds.push(slice[idx].id); });
+  for (let i = 0; i < items.length; i++) {
+    const ok = await saveExpenseToCloud(items[i], touchUpdatedAt);
+    if (ok) uploadedIds.push(items[i].id);
   }
   if (uploadedIds.length) {
     await queueListUpdate(expListKey, uploadedIds, getDeletedExpenseIds());
@@ -2195,8 +2243,10 @@ async function saveBookingToCloud(b, touchUpdatedAt=true) {
     for (let i = 0; i < safeB64.length; i += chunkSize) {
       chunks.push(safeB64.substring(i, i + chunkSize));
     }
-    // Write all chunks FIRST, then _len only if all chunks succeeded
-    const chunkResults = await Promise.all(chunks.map((chunk, i) => kvSet(`vtransfer_winter_b_${b.id}_c${i}`, chunk)));
+    const chunkResults = [];
+    for (let i = 0; i < chunks.length; i++) {
+      chunkResults.push(await kvSet(`vtransfer_winter_b_${b.id}_c${i}`, chunks[i]));
+    }
     if (chunkResults.some(ok => !ok)) return false;
     return await kvSet(`vtransfer_winter_b_${b.id}_len`, chunks.length);
   } catch(e) { return false; }
@@ -2213,65 +2263,75 @@ async function saveListToCloud(keyName, listArray) {
     const chunkSize = 180;
     const chunks = [];
     for (let i = 0; i < b64.length; i += chunkSize) chunks.push(b64.substring(i, i + chunkSize));
-    // Write all chunks FIRST, then _len only if every chunk succeeded
-    const chunkResults = await Promise.all(chunks.map((c, i) => kvSet(`${keyName}_c${i}`, c)));
+    const chunkResults = [];
+    for (let i = 0; i < chunks.length; i++) {
+      chunkResults.push(await kvSet(`${keyName}_c${i}`, chunks[i]));
+    }
     if (chunkResults.some(ok => !ok)) return false;
     const lenOk = await kvSet(`${keyName}_len`, chunks.length);
     if (str.length < 1200) {
-      kvSet(keyName, encodeURIComponent(str)).catch(() => {});
+      kvSet(keyName, encodeURIComponent(str), 1).catch(() => {});
     }
     return lenOk;
   } catch(e) { return false; }
 }
 
-function fetchListFromCloud(keyName) {
-  return kvGet(`${keyName}_len`)
-    .then(lenDs => {
-      if (lenDs && typeof lenDs === 'string') {
-        const numChunks = parseInt(lenDs.replace(/^"+|"+$/g, '').trim()) || 0;
-        if (numChunks > 0) {
-          return Promise.all(Array.from({ length: numChunks }, (_, i) =>
-            kvGet(`${keyName}_c${i}`)
-              .then(cd => typeof cd === 'string' ? cd.replace(/^"+|"+$/g, '').trim() : '')
-              .catch(() => '')
-          )).then(chunks => {
-            if (chunks.some(c => !c)) return fetchFallbackList(keyName);
-            const b64 = chunks.join('').replace(/-/g, '+').replace(/_/g, '/');
-            if (!b64) return fetchFallbackList(keyName);
-            const pad = b64.length % 4 ? '='.repeat(4 - b64.length % 4) : '';
-            try {
-              const raw = decodeURIComponent(escape(atob(b64 + pad)));
-              const ids = raw.split(',').filter(id => id && id !== '[object Object]');
-              return ids.length ? ids : fetchFallbackList(keyName);
-            } catch(e) { return fetchFallbackList(keyName); }
-          });
+// Returns array of IDs on success, or null on network/503 failure.
+// NEVER falls back to stale single-key list when _len > 0!
+async function fetchListFromCloud(keyName) {
+  try {
+    const lenDs = await kvGet(`${keyName}_len`);
+    if (lenDs && typeof lenDs === 'string') {
+      const numChunks = parseInt(lenDs.replace(/^"+|"+$/g, '').trim()) || 0;
+      if (numChunks > 0) {
+        const chunks = [];
+        for (let i = 0; i < numChunks; i++) {
+          const cd = await kvGet(`${keyName}_c${i}`);
+          const clean = typeof cd === 'string' ? cd.replace(/^"+|"+$/g, '').trim() : '';
+          if (!clean) return null;
+          chunks.push(clean);
         }
+        const b64 = chunks.join('').replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64.length % 4 ? '='.repeat(4 - b64.length % 4) : '';
+        const raw = decodeURIComponent(escape(atob(b64 + pad)));
+        return raw.split(',').filter(id => id && id !== '[object Object]');
       }
-      return fetchFallbackList(keyName);
-    }).catch(() => fetchFallbackList(keyName));
+    }
+    return await fetchFallbackList(keyName);
+  } catch(e) {
+    return null;
+  }
 }
 
-function fetchFallbackList(keyName) {
-  return kvGet(keyName)
-    .then(ls => {
-      if (typeof ls === 'string') {
-        const cl = ls.replace(/^"+|"+$/g, '').trim();
-        if (cl && cl !== 'EMPTY' && cl !== 'NONE') return cl.split(',').filter(id => id && id !== '[object Object]');
-      }
-      return [];
-    }).catch(() => []);
+async function fetchFallbackList(keyName) {
+  try {
+    const ls = await kvGet(keyName);
+    if (typeof ls === 'string') {
+      const cl = ls.replace(/^"+|"+$/g, '').trim();
+      if (cl && cl !== 'EMPTY' && cl !== 'NONE') return cl.split(',').filter(id => id && id !== '[object Object]');
+    }
+    return [];
+  } catch(e) {
+    return null;
+  }
 }
 
-function syncNow(silent=false) {
+async function syncNow(silent=false) {
   if (isSyncing) return;
   isSyncing = true;
-  setSyncIndicator('pending','Syncing...');
-  Promise.all([
-    fetchListFromCloud(listKey),
-    fetchListFromCloud(expListKey),
-    fetchListFromCloud(delListKey),
-    fetchListFromCloud(expDelListKey)
-  ]).then(([bIds, eIds, cloudDelB, cloudDelE]) => {
+  setSyncIndicator('pending', currentLang==='ru' ? 'Синхр...' : 'Syncing...');
+  try {
+    const bIds = await fetchListFromCloud(listKey);
+    const eIds = await fetchListFromCloud(expListKey);
+    const cloudDelB = await fetchListFromCloud(delListKey);
+    const cloudDelE = await fetchListFromCloud(expDelListKey);
+
+    if (bIds === null) {
+      setSyncIndicator('offline', currentLang==='ru' ? 'Повтор...' : 'Retry sync');
+      if (!silent) showToast(currentLang==='ru' ? 'Облако занято, повтор автоматически...' : 'Cloud busy (503) — retrying automatically', false);
+      return;
+    }
+
     const localDelB = getDeletedBookingIds();
     const allDelB = [...new Set([...localDelB, ...(cloudDelB||[])])];
     localStorage.setItem('vtransfer_winter_deleted_booking_ids', JSON.stringify(allDelB));
@@ -2280,97 +2340,102 @@ function syncNow(silent=false) {
     const allDelE = [...new Set([...localDelE, ...(cloudDelE||[])])];
     localStorage.setItem('vtransfer_winter_deleted_expense_ids', JSON.stringify(allDelE));
 
-    const activeBIds = (bIds||[]).filter(id => id && !allDelB.includes(id));
+    const activeBIds = bIds.filter(id => id && !allDelB.includes(id));
     const activeEIds = (eIds||[]).filter(id => id && !allDelE.includes(id));
 
     bookings = bookings.filter(b => b && b.id && !allDelB.includes(b.id));
     expenses = expenses.filter(e => e && e.id && !allDelE.includes(e.id));
 
-    // Fetch settings
-    const settingsFetch = kvGet('vtransfer_winter_settings_cfg')
-      .then(sd=>{
-        if(!sd || typeof sd !== 'string')return;
-        const sc=sd.replace(/^"+|"+$/g,'').trim();
-        if(!sc)return;
-        try{
-          const ps=JSON.parse(decodeURIComponent(sc));
-          if(ps&&ps.vehicles){const mig=migrateSettings(ps);settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));if(mig)pushSettingsToCloud();}
-        }catch(e){try{const ps=JSON.parse(sc);if(ps&&ps.vehicles){const mig=migrateSettings(ps);settings=ps;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));if(mig)pushSettingsToCloud();}}catch(e2){}}
-      }).catch(()=>{});
+    // Download bookings sequentially through throttled queue (with live progress)
+    const cb = [];
+    for (let i = 0; i < activeBIds.length; i++) {
+      if (activeBIds.length > 5) {
+        setSyncIndicator('pending', `${currentLang==='ru'?'Синхр':'Sync'} ${i+1}/${activeBIds.length}...`);
+      }
+      const item = await fetchBookingById(activeBIds[i]);
+      if (item) cb.push(item);
+    }
 
-    const bookingFetches = activeBIds.length ? Promise.all(activeBIds.map(id => fetchBookingById(id))) : Promise.resolve([]);
-    const expFetches = activeEIds.length ? Promise.all(activeEIds.map(id => fetchExpenseById(id))) : Promise.resolve([]);
+    // Download expenses sequentially through throttled queue
+    const ce = [];
+    if (eIds !== null) {
+      for (let i = 0; i < activeEIds.length; i++) {
+        const item = await fetchExpenseById(activeEIds[i]);
+        if (item) ce.push(item);
+      }
+    }
 
-    return Promise.all([bookingFetches, expFetches, settingsFetch]).then(async ([cb, ce]) => {
-      // Merge bookings (never delete local records unless explicitly in allDelB)
-      const vb = cb.filter(b=>b!==null && b.id && !allDelB.includes(b.id));
-      let merged=[...bookings], updated=0, maxN=nextNum-1;
-      const toUploadB = [];
-      const toUploadBSet = new Set();
-      const queueUploadB = b => { if (b && b.id && !allDelB.includes(b.id) && !toUploadBSet.has(b.id)) { toUploadBSet.add(b.id); toUploadB.push(b); } };
+    // Merge bookings (never delete local records unless explicitly in allDelB)
+    let merged=[...bookings], updated=0, maxN=nextNum-1;
+    const toUploadB = [];
+    const toUploadBSet = new Set();
+    const queueUploadB = b => { if (b && b.id && !allDelB.includes(b.id) && !toUploadBSet.has(b.id)) { toUploadBSet.add(b.id); toUploadB.push(b); } };
 
-      vb.forEach(cbItem => {
-        if(cbItem.bookingNumber>maxN) maxN=cbItem.bookingNumber;
-        const li = merged.findIndex(lb=>lb.id===cbItem.id);
-        if(li>=0){
-          const lt=new Date(merged[li].updated_at||merged[li].created_at||0).getTime();
-          const ct=new Date(cbItem.updated_at||cbItem.created_at||0).getTime();
-          if(ct>lt){merged[li]=cbItem;updated++;}
-          else if(lt>ct){queueUploadB(merged[li]);}
-        } else {
-          merged.push(cbItem);updated++;
-        }
-      });
-      // Upload ALL local bookings (including archive/completed) not present in cloud list activeBIds
-      bookings.forEach(lb => {
-        if (lb && lb.id && !activeBIds.includes(lb.id) && !allDelB.includes(lb.id)) queueUploadB(lb);
-      });
-      bookings = merged.filter(b => b && b.id && !allDelB.includes(b.id));
-      migrateBookings(bookings);
-      if(maxN>=nextNum){nextNum=maxN+1;localStorage.setItem(COUNTER_KEY,nextNum);}
-      localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings));
+    cb.forEach(cbItem => {
+      if(cbItem.bookingNumber>maxN) maxN=cbItem.bookingNumber;
+      const li = merged.findIndex(lb=>lb.id===cbItem.id);
+      if(li>=0){
+        const lt=new Date(merged[li].updated_at||merged[li].created_at||0).getTime();
+        const ct=new Date(cbItem.updated_at||cbItem.created_at||0).getTime();
+        if(ct>lt){merged[li]=cbItem;updated++;}
+        else if(lt>ct){queueUploadB(merged[li]);}
+      } else {
+        merged.push(cbItem);updated++;
+      }
+    });
+    // Upload ALL local bookings not present in cloud list activeBIds
+    bookings.forEach(lb => {
+      if (lb && lb.id && !activeBIds.includes(lb.id) && !allDelB.includes(lb.id)) queueUploadB(lb);
+    });
+    bookings = merged.filter(b => b && b.id && !allDelB.includes(b.id));
+    migrateBookings(bookings);
+    if(maxN>=nextNum){nextNum=maxN+1;localStorage.setItem(COUNTER_KEY,nextNum);}
+    localStorage.setItem('vtransfer_winter_bookings',JSON.stringify(bookings));
 
-      // Merge expenses
-      const ve = ce.filter(e=>e!==null && e.id && !allDelE.includes(e.id));
-      let mergedE=[...expenses];
-      const toUploadE = [];
-      const toUploadESet = new Set();
-      const queueUploadE = e => { if (e && e.id && !allDelE.includes(e.id) && !toUploadESet.has(e.id)) { toUploadESet.add(e.id); toUploadE.push(e); } };
+    // Merge expenses
+    let mergedE=[...expenses];
+    const toUploadE = [];
+    const toUploadESet = new Set();
+    const queueUploadE = e => { if (e && e.id && !allDelE.includes(e.id) && !toUploadESet.has(e.id)) { toUploadESet.add(e.id); toUploadE.push(e); } };
 
-      ve.forEach(ceItem=>{
-        const li=mergedE.findIndex(le=>le.id===ceItem.id);
-        if(li>=0){
-          const lt=new Date(mergedE[li].updated_at||mergedE[li].created_at||0).getTime();
-          const ct=new Date(ceItem.updated_at||ceItem.created_at||0).getTime();
-          if(ct>lt){mergedE[li]=ceItem;}
-          else if(lt>ct){queueUploadE(mergedE[li]);}
-        } else mergedE.push(ceItem);
-      });
+    ce.forEach(ceItem=>{
+      const li=mergedE.findIndex(le=>le.id===ceItem.id);
+      if(li>=0){
+        const lt=new Date(mergedE[li].updated_at||mergedE[li].created_at||0).getTime();
+        const ct=new Date(ceItem.updated_at||ceItem.created_at||0).getTime();
+        if(ct>lt){mergedE[li]=ceItem;}
+        else if(lt>ct){queueUploadE(mergedE[li]);}
+      } else mergedE.push(ceItem);
+    });
+    if (eIds !== null) {
       expenses.forEach(le => {
         if (le && le.id && !activeEIds.includes(le.id) && !allDelE.includes(le.id)) queueUploadE(le);
       });
-      expenses = mergedE.filter(e => e && e.id && !allDelE.includes(e.id));
-      localStorage.setItem('vtransfer_winter_expenses',JSON.stringify(expenses));
+    }
+    expenses = mergedE.filter(e => e && e.id && !allDelE.includes(e.id));
+    localStorage.setItem('vtransfer_winter_expenses',JSON.stringify(expenses));
 
-      // Auto-complete past confirmed trips and include them in the same serialized upload batch
-      const newlyCompleted = autoCompleteTrips(true);
-      newlyCompleted.forEach(queueUploadB);
+    const newlyCompleted = autoCompleteTrips(true);
+    newlyCompleted.forEach(queueUploadB);
 
-      renderAll();
+    renderAll();
 
-      // Upload missing/newer items sequentially in small batches, then union IDs into cloud list
-      if (toUploadB.length) await uploadBookingsBatch(toUploadB, false);
-      if (toUploadE.length) await uploadExpensesBatch(toUploadE, false);
+    // Upload missing/newer items sequentially, then union IDs into cloud list
+    if (toUploadB.length) await uploadBookingsBatch(toUploadB, false);
+    if (toUploadE.length) await uploadExpensesBatch(toUploadE, false);
 
-      const now=new Date(),ts=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-      setSyncIndicator('online',`Synced ${ts}`);
-      if(!silent&&(updated>0||toUploadB.length>0||toUploadE.length>0)){
-        showToast(`☁️ Synced (${updated} down, ${toUploadB.length+toUploadE.length} up)`);
-      } else if(!silent){
-        showToast('✓ Already fully synced');
-      }
-    });
-  }).catch(()=>setSyncIndicator('offline','No network')).finally(()=>{ isSyncing = false; });
+    const now=new Date(),ts=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    setSyncIndicator('online',`${currentLang==='ru'?'Синхр.':'Synced'} ${ts}`);
+    if(!silent&&(updated>0||toUploadB.length>0||toUploadE.length>0)){
+      showToast(currentLang==='ru' ? `☁️ Синхр. (↓${updated}, ↑${toUploadB.length+toUploadE.length})` : `☁️ Synced (${updated} down, ${toUploadB.length+toUploadE.length} up)`);
+    } else if(!silent){
+      showToast(currentLang==='ru' ? '✓ Всё синхронизировано' : '✓ Already fully synced');
+    }
+  } catch(e) {
+    setSyncIndicator('offline', currentLang==='ru' ? 'Нет сети' : 'No network');
+  } finally {
+    isSyncing = false;
+  }
 }
 
 function fetchBookingById(id) {
@@ -2492,7 +2557,7 @@ function fullSyncFromCloud(silent=false) {
 }
 function startAutoSync() {
   if(autoSyncTimer)clearInterval(autoSyncTimer);
-  autoSyncTimer=setInterval(()=>syncNow(true),15000);
+  autoSyncTimer=setInterval(()=>syncNow(true),30000);
 }
 
 // ═══════════════════════════════════════════════════
@@ -3958,7 +4023,9 @@ function updateAnalytics(){
   const rentalExp = expenses.filter(e => e.category === 'rental').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
   const partnerExp = expenses.filter(e => e.category === 'partner').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
   const commExp = expenses.filter(e => e.category === 'commission').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
-  const otherExp = expenses.filter(e => !['rental', 'partner', 'commission'].includes(e.category)).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const driver1Exp = expenses.filter(e => e.category === 'driver_fedor').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const driver2Exp = expenses.filter(e => e.category === 'driver_yura').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const otherExp = expenses.filter(e => !['rental', 'partner', 'commission', 'driver_fedor', 'driver_yura'].includes(e.category)).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
 
   // Accounts Payable (Unpaid payouts only — once toggled to Paid they move into Final Expenses)
   const unpaidPayouts = bookings.filter(b =>
@@ -3997,30 +4064,25 @@ function updateAnalytics(){
 
   // Debit (left)
   set('stat-paid-rev', fmt(paidRev));
-  set('stat-paid-count', `${paidBookings.length} paid booking${paidBookings.length !== 1 ? 's' : ''}`);
-  set('debit-received-pct', confRev > 0 ? `${Math.min(100, Math.round((paidRev / confRev) * 100))}% received` : '0%');
+  set('stat-paid-count', currentLang==='ru' ? `${paidBookings.length} оплачено` : `${paidBookings.length} paid booking${paidBookings.length !== 1 ? 's' : ''}`);
   set('stat-unpaid-rev', fmt(unpaidRev));
-  set('stat-unpaid-count', `${unpaidBookings.length} awaiting payment`);
-  set('stat-pending-rev', fmt(pendingRev));
-  set('stat-pending-count', `${pendingBookings.length} pending booking${pendingBookings.length !== 1 ? 's' : ''}`);
+  set('stat-unpaid-count', currentLang==='ru' ? `${unpaidBookings.length} ожидают оплаты` : `${unpaidBookings.length} awaiting payment`);
   set('stat-confirmed-rev', fmt(confRev));
   set('stat-total-debit', fmt(totalDebit));
 
   // Credit (right)
-  set('stat-final-exp-badge', fmt(totalExp));
-  set('stat-final-exp-count', `${expenses.length} expense record${expenses.length !== 1 ? 's' : ''}`);
   set('stat-total-expenses', fmt(totalExp));
   set('stat-rental-exp', fmt(rentalExp));
   set('stat-commission-exp', fmt(commExp));
   set('stat-partner-exp', fmt(partnerExp));
+  set('stat-driver1-exp', fmt(driver1Exp));
+  set('stat-driver2-exp', fmt(driver2Exp));
   set('stat-other-exp', fmt(otherExp));
 
   set('stat-v5-payable', fmt(v5Payable));
-  set('stat-v5-meta', `${v5Unpaid.length} unpaid payout${v5Unpaid.length !== 1 ? 's' : ''}`);
+  set('stat-v5-meta', currentLang==='ru' ? `${v5Unpaid.length} не оплач.` : `${v5Unpaid.length} unpaid payout${v5Unpaid.length !== 1 ? 's' : ''}`);
   set('stat-v6-payable', fmt(v6Payable));
-  set('stat-v6-meta', `${v6Unpaid.length} unpaid payout${v6Unpaid.length !== 1 ? 's' : ''}`);
-  set('stat-other-payable', fmt(otherPayable));
-  set('stat-other-pay-meta', `${otherUnpaid.length} other unpaid payout${otherUnpaid.length !== 1 ? 's' : ''}`);
+  set('stat-v6-meta', currentLang==='ru' ? `${v6Unpaid.length} не оплач.` : `${v6Unpaid.length} unpaid payout${v6Unpaid.length !== 1 ? 's' : ''}`);
   set('stat-total-payouts', fmt(totalPayables));
   set('stat-total-credit', fmt(totalCredit));
 }
@@ -4110,8 +4172,14 @@ function showStatDetail(type){
   } else if(type==='rental'){
     title.textContent='Rental Expenses (Final Paid)';
     html=buildExpenseDetailTable(expenses.filter(e=>e.category==='rental'), '', type);
+  } else if(type==='driver1'){
+    title.textContent = currentLang==='ru' ? 'Зарплата водителя 1 (Фёдор)' : 'Driver 1 Salary (Fedor)';
+    html=buildExpenseDetailTable(expenses.filter(e=>e.category==='driver_fedor'), '', type);
+  } else if(type==='driver2'){
+    title.textContent = currentLang==='ru' ? 'Зарплата водителя 2 (Юра)' : 'Driver 2 Salary (Yura)';
+    html=buildExpenseDetailTable(expenses.filter(e=>e.category==='driver_yura'), '', type);
   } else if(type==='partner'){
-    title.textContent='Partner Expenses (Final Paid)';
+    title.textContent=currentLang==='ru' ? 'Партнёры (оплаченные расходы)' : 'Partner Expenses (Final Paid)';
     html=buildExpenseDetailTable(expenses.filter(e=>e.category==='partner'), '', type);
   } else if(type==='all-bookings'){
     title.textContent='All Bookings';
