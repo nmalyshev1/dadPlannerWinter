@@ -515,24 +515,24 @@
     .dispatch-board-wrap { border:1px solid #C0C8D0; border-radius:6px; background:#FFF; overflow-x:auto; }
     .dispatch-table { border-collapse:collapse; table-layout:fixed; min-width:max-content; width:100%; }
     .dispatch-table th, .dispatch-table td { border:1px solid #D5DCE6; padding:0; margin:0; }
-    .dispatch-th-label { width:150px; min-width:150px; padding:6px 10px; font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#333; background:#E8ECEF; border-right:2px solid #B0BEC5 !important; white-space:nowrap; }
-    .dispatch-th-hour { width:44px; min-width:44px; text-align:center; font-size:0.68rem; color:#444; font-weight:700; background:#E8ECEF; padding:6px 0; border-bottom:2px solid #B0BEC5 !important; }
-    .dispatch-td-vname { background:#F4F6FA; border-right:2px solid #B0BEC5 !important; padding:4px 10px; font-size:0.75rem; font-weight:700; color:#222; white-space:nowrap; overflow:hidden; }
-    .dispatch-td-vname small { display:block; font-size:0.62rem; color:#666; font-weight:400; }
+    .dispatch-th-label { width:170px; min-width:170px; padding:10px 12px; font-size:0.74rem; font-weight:800; text-transform:uppercase; color:#333; background:#E8ECEF; border-right:2px solid #B0BEC5 !important; white-space:nowrap; }
+    .dispatch-th-hour { width:44px; min-width:44px; text-align:center; font-size:0.72rem; color:#444; font-weight:700; background:#E8ECEF; padding:10px 0; border-bottom:2px solid #B0BEC5 !important; }
+    .dispatch-td-vname { background:#F4F6FA; border-right:2px solid #B0BEC5 !important; padding:10px 12px; font-size:0.84rem; font-weight:700; color:#222; white-space:nowrap; overflow:hidden; vertical-align:middle; height:90px; }
+    .dispatch-td-vname small { display:block; font-size:0.68rem; color:#666; font-weight:400; margin-top:2px; }
     .dispatch-td-vname-spacer { background:#F4F6FA; }
     .dispatch-td-rowlabel { background:#E8ECEF; border-right:2px solid #B0BEC5 !important; padding:2px 8px; font-size:0.65rem; color:#555; white-space:nowrap; }
-    .dispatch-td-hour { position:relative; height:36px; min-width:44px; width:44px; padding:0; overflow:visible; background:#FFF; }
+    .dispatch-td-hour { position:relative; height:90px; min-width:44px; width:44px; padding:0; overflow:visible; background:#FFF; }
     .dispatch-td-hour.major { background:#F9FAFC; }
     .dispatch-now-col { position:absolute; top:0; bottom:0; left:0; width:2px; background:#E74C3C; opacity:0.85; pointer-events:none; z-index:8; }
-    .dispatch-td-block { position:relative; padding:0; overflow:visible; vertical-align:middle; height:36px; }
-    .dispatch-pill { display:flex; flex-direction:column; justify-content:center; padding:2px 6px; border-radius:3px; cursor:pointer; height:30px; margin:2px 2px; border-left:3px solid rgba(0,0,0,0.3); transition:filter 0.15s; white-space:nowrap; overflow:hidden; }
+    .dispatch-td-block { position:relative; padding:0; overflow:visible; vertical-align:middle; height:90px; }
+    .dispatch-pill { display:flex; flex-direction:column; justify-content:center; padding:6px 10px; border-radius:5px; cursor:pointer; height:74px; margin:4px 2px; border-left:4px solid rgba(0,0,0,0.3); transition:filter 0.15s; white-space:nowrap; overflow:hidden; }
     .dispatch-pill:hover { filter:brightness(1.1); box-shadow:0 2px 8px rgba(0,0,0,0.25); }
     .dispatch-pill.pending { background:#E67E22; color:#FFF; }
     .dispatch-pill.confirmed { background:#27AE60; color:#FFF; }
     .dispatch-pill.completed { background:#2980B9; color:#FFF; }
     .dispatch-pill.cancelled { background:#C0392B; color:#FFF; }
-    .dispatch-pill-time { font-size:0.62rem; font-weight:700; line-height:1.2; }
-    .dispatch-pill-name { font-size:0.65rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+    .dispatch-pill-time { font-size:0.74rem; font-weight:700; line-height:1.3; }
+    .dispatch-pill-name { font-size:0.82rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
     .dispatch-empty-row { padding:11px 14px; font-size:0.78rem; color:#777; font-style:italic; }
     .dispatch-sidebar { width:210px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
     .dispatch-sidebar-card { background:#F4F6FA; border:1px solid #D5DCE6; border-radius:6px; padding:10px 12px; }
@@ -3125,15 +3125,7 @@ function renderDispatchView(){
     const plate=vDef&&vDef.plate?vDef.plate:'';
     const vBookings=vehicleMap[vname]||[];
 
-    // ROW 1: Vehicle name row
-    html+=`<tr>`;
-    html+=`<td class="dispatch-td-vname">▼ ${esc(vname)}${plate?`<small>${esc(plate)}</small>`:''}</td>`;
-    for(let h=0;h<HOURS;h++){
-      html+=`<td class="dispatch-td-vname-spacer"></td>`;
-    }
-    html+=`</tr>`;
-
-    // ROW 2: Booking timeline row
+    // Single clean row per vehicle (no taxi tag sub-row)
     const coverage = new Array(HOURS).fill(null);
     const bMeta = [];
     vBookings.forEach(b=>{
@@ -3152,8 +3144,7 @@ function renderDispatchView(){
     });
 
     html+=`<tr>`;
-    const tagIcon=vname.includes('AT INN')?'AT INN Ulli taxi':(vname.includes('SZG')?'AT SZG LoneSta':(vname.includes('PMC')?'CH PMC':'Taxi'));
-    html+=`<td class="dispatch-td-rowlabel">${tagIcon}</td>`;
+    html+=`<td class="dispatch-td-vname">${esc(vname)}${plate?`<small>${esc(plate)}</small>`:''}</td>`;
 
     let h=0;
     while(h<HOURS){
