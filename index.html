@@ -1618,7 +1618,8 @@ document.addEventListener('keydown',e=>{
 // ═══════════════════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════════════════
-const appKey='jbhdoggn', listKey='vtransfer_winter_booking_ids', expListKey='vtransfer_winter_expense_ids';
+const appKey='jbhdoggn', listKey='vtransfer_winter_master_ids', expListKey='vtransfer_winter_master_expense_ids';
+const legacyListKey='vtransfer_winter_booking_ids', legacyExpListKey='vtransfer_winter_expense_ids';
 const delListKey='vtransfer_winter_deleted_booking_ids', expDelListKey='vtransfer_winter_deleted_expense_ids';
 const COUNTER_KEY='vtransfer_winter_booking_counter', SETTINGS_KEY='vtransfer_winter_settings';
 
@@ -2195,6 +2196,8 @@ function queueListUpdate(keyName, addIds, removeIds=[]) {
     if (cloudList === null) return null;
     const removeSet = new Set((removeIds || []).filter(Boolean));
     const merged = [...new Set([...cloudList, ...(addIds || [])].filter(id => id && id !== '[object Object]' && !removeSet.has(id)))];
+    // Extra safety: never shrink a non-empty master index to 0 accidentally
+    if (!merged.length && cloudList.length > 0 && removeSet.size === 0) return cloudList;
     if (merged.length !== cloudList.length || merged.some((id, i) => id !== cloudList[i])) {
       await saveListToCloud(keyName, merged);
     }
@@ -2321,16 +2324,24 @@ async function syncNow(silent=false) {
   isSyncing = true;
   setSyncIndicator('pending', currentLang==='ru' ? 'Синхр...' : 'Syncing...');
   try {
-    const bIds = await fetchListFromCloud(listKey);
-    const eIds = await fetchListFromCloud(expListKey);
+    const masterBIds = await fetchListFromCloud(listKey);
+    const legacyBIds = await fetchListFromCloud(legacyListKey);
+    const masterEIds = await fetchListFromCloud(expListKey);
+    const legacyEIds = await fetchListFromCloud(legacyExpListKey);
     const cloudDelB = await fetchListFromCloud(delListKey);
     const cloudDelE = await fetchListFromCloud(expDelListKey);
 
-    if (bIds === null) {
+    // Abort only if BOTH master and legacy failed completely
+    if (masterBIds === null && legacyBIds === null) {
       setSyncIndicator('offline', currentLang==='ru' ? 'Повтор...' : 'Retry sync');
       if (!silent) showToast(currentLang==='ru' ? 'Облако занято, повтор автоматически...' : 'Cloud busy (503) — retrying automatically', false);
       return;
     }
+    // One-way union: absorb any new IDs from old unrefreshed tabs into our protected master list
+    const bIds = [...new Set([...(masterBIds || []), ...(legacyBIds || [])].filter(Boolean))];
+    const eIds = (masterEIds !== null || legacyEIds !== null)
+      ? [...new Set([...(masterEIds || []), ...(legacyEIds || [])].filter(Boolean))]
+      : null;
 
     const localDelB = getDeletedBookingIds();
     const allDelB = [...new Set([...localDelB, ...(cloudDelB||[])])];
@@ -2420,7 +2431,15 @@ async function syncNow(silent=false) {
 
     renderAll();
 
-    // Upload missing/newer items sequentially, then union IDs into cloud list
+    // Persist any unioned legacy IDs back into master list safely (never overwrites legacy key)
+    if (masterBIds !== null && bIds.length > masterBIds.length) {
+      await queueListUpdate(listKey, bIds, allDelB);
+    }
+    if (masterEIds !== null && eIds !== null && eIds.length > masterEIds.length) {
+      await queueListUpdate(expListKey, eIds, allDelE);
+    }
+
+    // Upload missing/newer items sequentially, then union IDs into cloud master list
     if (toUploadB.length) await uploadBookingsBatch(toUploadB, false);
     if (toUploadE.length) await uploadExpensesBatch(toUploadE, false);
 
@@ -4054,13 +4073,7 @@ function updateAnalytics(){
   set('stat-total', bookings.length);
   set('stat-completed', comp);
 
-  // Top KPIs
-  set('stat-cash-profit', fmt(cashProfit));
-  const cpEl = document.getElementById('stat-cash-profit');
-  if (cpEl) cpEl.style.color = cashProfit >= 0 ? 'var(--status-confirmed)' : 'var(--status-cancelled)';
-  set('stat-net-profit', fmt(netProfit));
-  const npEl = document.getElementById('stat-net-profit');
-  if (npEl) npEl.style.color = netProfit >= 0 ? 'var(--status-confirmed)' : 'var(--status-cancelled)';
+  // Top KPIs (Net Profit & Cash Profit removed per user request)
 
   // Debit (left)
   set('stat-paid-rev', fmt(paidRev));
