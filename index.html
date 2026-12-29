@@ -495,73 +495,47 @@
     .dispatch-stat-chip { background:var(--bg-card); border:1.5px solid var(--border); border-radius:8px; padding:8px 14px; font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:flex; align-items:center; gap:8px; box-shadow:var(--shadow-sm); }
     .dispatch-stat-chip strong { color:var(--gold); font-size:0.95rem; }
 
-    /* ── DISPATCH BOARD ────────────────────────────── */
-    .dispatch-board-wrap { border:1.5px solid var(--border); border-radius:10px; background:var(--bg-card); overflow-x:auto; }
-    .dispatch-table { border-collapse:collapse; table-layout:fixed; min-width:max-content; width:100%; }
-    .dispatch-table th, .dispatch-table td { border:1px solid var(--border); padding:0; margin:0; }
-    .dispatch-th-label { width:160px; min-width:160px; padding:8px 12px; font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--gold); background:var(--table-hdr); border-right:2px solid var(--border-gold) !important; white-space:nowrap; }
-    .dispatch-th-hour { width:44px; min-width:44px; text-align:center; font-size:0.7rem; color:var(--text-muted); font-weight:700; background:var(--table-hdr); padding:7px 0; border-bottom:2px solid var(--border-gold) !important; }
-    .dispatch-td-vname { background:var(--table-hdr); border-right:2px solid var(--border-gold) !important; padding:6px 12px; font-size:0.78rem; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; }
-    .dispatch-td-vname small { display:block; font-size:0.65rem; color:var(--text-muted); font-weight:500; font-family:monospace; }
-    .dispatch-td-vname-spacer { background:var(--table-hdr); }
-    .dispatch-td-rowlabel { background:var(--table-hdr); border-right:2px solid var(--border-gold) !important; padding:4px 10px; font-size:0.68rem; color:var(--text-secondary); white-space:nowrap; font-weight:600; }
-    .dispatch-td-hour { position:relative; height:38px; min-width:44px; width:44px; padding:0; overflow:visible; background:var(--bg-card); cursor:pointer; }
-    .dispatch-td-hour.major { background:rgba(184,148,42,0.03); }
-    .dispatch-td-hour:hover { background:rgba(184,148,42,0.08); }
-    .dispatch-now-col { position:absolute; top:0; bottom:0; left:0; width:2px; background:var(--status-cancelled); opacity:0.9; pointer-events:none; z-index:8; }
-    .dispatch-td-block { position:relative; padding:0; overflow:visible; vertical-align:middle; height:38px; }
-    .dispatch-pill { display:flex; flex-direction:column; justify-content:center; padding:2px 8px; border-radius:5px; cursor:pointer; height:32px; margin:2px 2px; border-left:3px solid rgba(0,0,0,0.25); transition:all 0.15s; white-space:nowrap; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.12); }
-    .dispatch-pill:hover { filter:brightness(1.08); transform:scale(1.02); box-shadow:0 3px 8px rgba(0,0,0,0.2); }
+    /* ── DISPATCH BOARD (WINTER PLANNER AESTHETIC) ───── */
+    .dispatch-board-wrap { border:1.5px solid var(--border); border-radius:10px; background:var(--bg-card); overflow-x:auto; box-shadow:var(--shadow-sm); }
+    .dispatch-grid { min-width:860px; width:100%; display:flex; flex-direction:column; }
+    .dispatch-header-row { display:grid; grid-template-columns:155px 1fr; background:var(--table-hdr); border-bottom:2px solid var(--border-gold); position:sticky; top:0; z-index:5; }
+    .dispatch-th-label { padding:8px 10px; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.7px; color:var(--gold); border-right:2px solid var(--border-gold); display:flex; align-items:center; }
+    .dispatch-hours-hdr { display:grid; grid-template-columns:repeat(24,1fr); }
+    .dispatch-th-hour { text-align:center; font-size:0.68rem; color:var(--text-secondary); font-weight:700; padding:8px 0; border-right:1px solid var(--border); user-select:none; }
+    .dispatch-th-hour:last-child { border-right:none; }
+    .dispatch-vrow { display:grid; grid-template-columns:155px 1fr; border-bottom:1px solid var(--border); min-height:52px; }
+    .dispatch-vrow:nth-child(even) { background:rgba(184,148,42,0.025); }
+    .dispatch-vrow:last-child { border-bottom:none; }
+    .dispatch-td-vname { background:var(--table-hdr); border-right:2px solid var(--border-gold); padding:6px 10px; font-size:0.78rem; font-weight:700; color:var(--text-primary); display:flex; flex-direction:column; justify-content:center; gap:2px; position:sticky; left:0; z-index:3; }
+    .dispatch-td-vname small { font-size:0.65rem; color:var(--text-muted); font-weight:500; font-family:monospace; }
+    .dispatch-track { position:relative; min-height:52px; background-image:repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 24 - 1px), var(--border) calc(100% / 24 - 1px), var(--border) calc(100% / 24)); }
+    .dispatch-hour-slots { position:absolute; inset:0; display:grid; grid-template-columns:repeat(24,1fr); z-index:1; }
+    .dispatch-hour-slot { cursor:pointer; transition:background 0.12s; }
+    .dispatch-hour-slot:hover { background:rgba(184,148,42,0.12); }
+    .dispatch-now-col { position:absolute; top:0; bottom:0; width:2px; background:var(--status-cancelled); opacity:0.9; pointer-events:none; z-index:6; }
+    .dispatch-pill { position:absolute; z-index:4; display:flex; flex-direction:column; justify-content:center; padding:3px 7px; border-radius:6px; cursor:pointer; height:42px; border-left:4px solid rgba(0,0,0,0.28); transition:transform 0.12s, box-shadow 0.12s; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.15); box-sizing:border-box; }
+    .dispatch-pill:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.24); z-index:7; filter:brightness(1.06); }
     .dispatch-pill.pending { background:var(--status-pending); color:#FFF; }
     .dispatch-pill.confirmed { background:var(--status-confirmed); color:#FFF; }
     .dispatch-pill.completed { background:var(--status-completed); color:#FFF; }
-    .dispatch-pill.cancelled { background:var(--status-cancelled); color:#FFF; }
-    .dispatch-pill-time { font-size:0.64rem; font-weight:800; line-height:1.2; }
-    .dispatch-pill-name { font-size:0.68rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
-    .dispatch-empty-row { padding:14px; font-size:0.82rem; color:var(--text-muted); font-style:italic; text-align:center; }
-    .dispatch-sidebar { width:220px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
-    .dispatch-sidebar-card { background:var(--bg-card); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; box-shadow:var(--shadow-sm); }
-    .dispatch-sidebar-title { font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--gold); margin-bottom:8px; border-bottom:1px solid var(--border-gold); padding-bottom:5px; }
+    .dispatch-pill.cancelled { background:var(--status-cancelled); color:#FFF; opacity:0.75; }
+    .dispatch-pill-top { display:flex; align-items:center; gap:5px; font-size:0.68rem; font-weight:800; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .dispatch-pill-sub { font-size:0.65rem; font-weight:500; opacity:0.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; margin-top:1px; }
+    .dispatch-empty-row { padding:18px; font-size:0.84rem; color:var(--text-muted); font-style:italic; text-align:center; }
+    .dispatch-sidebar { width:205px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+    .dispatch-sidebar-card { background:var(--bg-card); border:1.5px solid var(--border); border-radius:10px; padding:10px 12px; box-shadow:var(--shadow-sm); }
+    .dispatch-sidebar-title { font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--gold); margin-bottom:7px; border-bottom:1px solid var(--border-gold); padding-bottom:4px; }
     .dispatch-legend-item { display:flex; align-items:center; gap:8px; font-size:0.76rem; color:var(--text-secondary); margin-bottom:5px; font-weight:500; }
-    .dispatch-legend-swatch { width:14px; height:14px; border-radius:3px; flex-shrink:0; }
-    .dispatch-assigned-item { padding:7px 10px; border-radius:8px; border:1.5px solid rgba(27,127,74,0.25); background:rgba(27,127,74,0.06); cursor:pointer; margin-bottom:6px; transition:all 0.2s; }
+    .dispatch-legend-swatch { width:13px; height:13px; border-radius:3px; flex-shrink:0; }
+    .dispatch-assigned-item { padding:6px 9px; border-radius:7px; border:1px solid rgba(27,127,74,0.28); background:rgba(27,127,74,0.06); cursor:pointer; margin-bottom:5px; transition:all 0.15s; }
     .dispatch-assigned-item:hover { border-color:var(--status-confirmed); background:rgba(27,127,74,0.12); }
-    .dispatch-unassigned-item { padding:7px 10px; border-radius:8px; border:1.5px solid rgba(192,57,43,0.25); background:rgba(192,57,43,0.06); cursor:pointer; margin-bottom:6px; transition:all 0.2s; }
+    .dispatch-unassigned-item { padding:6px 9px; border-radius:7px; border:1px solid rgba(192,57,43,0.3); background:rgba(192,57,43,0.06); cursor:pointer; margin-bottom:5px; transition:all 0.15s; }
     .dispatch-unassigned-item:hover { border-color:var(--status-cancelled); background:rgba(192,57,43,0.12); }
-
-
-    /* ── DISPATCH BOARD ────────────────────────────── */
-    .dispatch-board-wrap { border:1px solid #C0C8D0; border-radius:6px; background:#FFF; overflow-x:auto; }
-    .dispatch-table { border-collapse:collapse; table-layout:fixed; min-width:max-content; width:100%; }
-    .dispatch-table th, .dispatch-table td { border:1px solid #D5DCE6; padding:0; margin:0; }
-    .dispatch-th-label { width:170px; min-width:170px; padding:10px 12px; font-size:0.74rem; font-weight:800; text-transform:uppercase; color:#333; background:#E8ECEF; border-right:2px solid #B0BEC5 !important; white-space:nowrap; }
-    .dispatch-th-hour { width:44px; min-width:44px; text-align:center; font-size:0.72rem; color:#444; font-weight:700; background:#E8ECEF; padding:10px 0; border-bottom:2px solid #B0BEC5 !important; }
-    .dispatch-td-vname { background:#F4F6FA; border-right:2px solid #B0BEC5 !important; padding:10px 12px; font-size:0.84rem; font-weight:700; color:#222; white-space:nowrap; overflow:hidden; vertical-align:middle; height:90px; }
-    .dispatch-td-vname small { display:block; font-size:0.68rem; color:#666; font-weight:400; margin-top:2px; }
-    .dispatch-td-vname-spacer { background:#F4F6FA; }
-    .dispatch-td-rowlabel { background:#E8ECEF; border-right:2px solid #B0BEC5 !important; padding:2px 8px; font-size:0.65rem; color:#555; white-space:nowrap; }
-    .dispatch-td-hour { position:relative; height:90px; min-width:44px; width:44px; padding:0; overflow:visible; background:#FFF; }
-    .dispatch-td-hour.major { background:#F9FAFC; }
-    .dispatch-now-col { position:absolute; top:0; bottom:0; left:0; width:2px; background:#E74C3C; opacity:0.85; pointer-events:none; z-index:8; }
-    .dispatch-td-block { position:relative; padding:0; overflow:visible; vertical-align:middle; height:90px; }
-    .dispatch-pill { display:flex; flex-direction:column; justify-content:center; padding:6px 10px; border-radius:5px; cursor:pointer; height:74px; margin:4px 2px; border-left:4px solid rgba(0,0,0,0.3); transition:filter 0.15s; white-space:nowrap; overflow:hidden; }
-    .dispatch-pill:hover { filter:brightness(1.1); box-shadow:0 2px 8px rgba(0,0,0,0.25); }
-    .dispatch-pill.pending { background:#E67E22; color:#FFF; }
-    .dispatch-pill.confirmed { background:#27AE60; color:#FFF; }
-    .dispatch-pill.completed { background:#2980B9; color:#FFF; }
-    .dispatch-pill.cancelled { background:#C0392B; color:#FFF; }
-    .dispatch-pill-time { font-size:0.74rem; font-weight:700; line-height:1.3; }
-    .dispatch-pill-name { font-size:0.82rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
-    .dispatch-empty-row { padding:11px 14px; font-size:0.78rem; color:#777; font-style:italic; }
-    .dispatch-sidebar { width:210px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
-    .dispatch-sidebar-card { background:#F4F6FA; border:1px solid #D5DCE6; border-radius:6px; padding:10px 12px; }
-    .dispatch-sidebar-title { font-size:0.78rem; font-weight:800; text-transform:none; color:#222; margin-bottom:6px; border-bottom:1px solid #E1E8F0; padding-bottom:4px; }
-    .dispatch-legend-item { display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#333; margin-bottom:4px; }
-    .dispatch-legend-swatch { width:14px; height:14px; border-radius:2px; flex-shrink:0; }
-    .dispatch-assigned-item { padding:6px 9px; border-radius:7px; border:1.5px solid rgba(27,127,74,0.25); background:rgba(27,127,74,0.05); cursor:pointer; margin-bottom:5px; transition:all 0.2s; }
-    .dispatch-assigned-item:hover { border-color:rgba(27,127,74,0.5); background:rgba(27,127,74,0.1); }
-    .dispatch-unassigned-item { padding:6px 9px; border-radius:7px; border:1.5px solid rgba(192,57,43,0.3); background:rgba(192,57,43,0.06); cursor:pointer; margin-bottom:5px; transition:all 0.2s; }
-    .dispatch-unassigned-item:hover { border-color:rgba(192,57,43,0.6); background:rgba(192,57,43,0.1); }
+    @media (max-width:960px) {
+      .dispatch-layout-flex { flex-direction:column !important; }
+      .dispatch-sidebar { width:100% !important; flex-direction:row; flex-wrap:wrap; }
+      .dispatch-sidebar-card { flex:1 1 180px; }
+    }
 
     /* ── MOBILE BOTTOM NAV ──────────────────────────── */
     .mobile-bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; background:var(--bg-header); backdrop-filter:blur(20px); border-top:1px solid var(--border); z-index:200; padding:6px 0 env(safe-area-inset-bottom,6px); }
@@ -884,9 +858,9 @@
 
           <!-- DISPATCH (DAY) VIEW -->
           <div id="cal-day-view" style="padding:14px; flex:1;">
-            <div style="display:flex;gap:14px;align-items:flex-start;">
+            <div class="dispatch-layout-flex" style="display:flex;gap:14px;align-items:flex-start;">
               <!-- Timeline board -->
-              <div style="flex:1;min-width:0;overflow-x:auto;" id="dispatch-scroll-area">
+              <div style="flex:1;min-width:0;" id="dispatch-scroll-area">
                 <div class="dispatch-board-wrap" id="dispatch-board-container">
                   <!-- rendered by JS -->
                 </div>
@@ -895,7 +869,7 @@
               <div class="dispatch-sidebar" id="dispatch-sidebar">
                 <div class="dispatch-sidebar-card">
                   <div class="dispatch-sidebar-title" id="dispatch-unassigned-title">Unassigned</div>
-                  <div id="dispatch-unassigned-list"><div style="font-size:0.78rem;color:#777;font-style:italic;">All jobs are assigned</div></div>
+                  <div id="dispatch-unassigned-list"><div style="font-size:0.78rem;color:var(--text-muted);font-style:italic;">All jobs are assigned</div></div>
                 </div>
                 <div class="dispatch-sidebar-card" id="dispatch-assigned-card">
                   <div class="dispatch-sidebar-title">Assigned</div>
@@ -903,13 +877,10 @@
                 </div>
                 <div class="dispatch-sidebar-card">
                   <div class="dispatch-sidebar-title">Legend</div>
-                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:#555555"></div>Arrival</div>
-                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:#FFFFFF;border:1px solid #888"></div>Departure</div>
-                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:#CCCCCC"></div>Other</div>
-                </div>
-                <div class="dispatch-sidebar-card">
-                  <div class="dispatch-sidebar-title">Help</div>
-                  <div class="dispatch-legend-item" style="font-size:0.78rem;"><input type="checkbox" id="help-cal-check" checked style="accent-color:#5B86E5;margin-right:4px;"> <label for="help-cal-check" style="cursor:pointer;color:#333;">Using the transfer calendar</label></div>
+                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:var(--status-confirmed)"></div>Confirmed</div>
+                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:var(--status-pending)"></div>Pending</div>
+                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:var(--status-completed)"></div>Completed</div>
+                  <div class="dispatch-legend-item"><div class="dispatch-legend-swatch" style="background:var(--status-cancelled)"></div>Cancelled</div>
                 </div>
               </div>
             </div>
@@ -3386,84 +3357,76 @@ function renderDispatchView(){
   const vehicleKeys=[...new Set([...settings.vehicles.map(v=>v.name),...Object.keys(vehicleMap)])];
 
   const HOURS=24;
-  const CELL_W=44;
-
   const now=new Date();
-  const isToday=now.toISOString().startsWith(dayStr);
-  const nowHour=now.getHours();
-  const nowMin=now.getMinutes();
-  const nowFrac=nowMin/60;
+  const isToday=`${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`===dayStr;
+  const nowPct=((now.getHours()*60+now.getMinutes())/1440)*100;
 
-  let html=`<table class="dispatch-table"><thead><tr>`;
-  html+=`<th class="dispatch-th-label">VEHICLE / DRIVER</th>`;
+  let html=`<div class="dispatch-grid">`;
+  html+=`<div class="dispatch-header-row"><div class="dispatch-th-label">${currentLang==='ru'?'АВТО / ВОДИТЕЛЬ':'VEHICLE / DRIVER'}</div><div class="dispatch-hours-hdr">`;
   for(let h=0;h<HOURS;h++){
-    html+=`<th class="dispatch-th-hour">${pad2(h)}</th>`;
+    html+=`<div class="dispatch-th-hour">${pad2(h)}</div>`;
   }
-  html+=`</tr></thead><tbody>`;
+  html+=`</div></div>`;
 
   if(!vehicleKeys.length){
-    html+=`<tr><td class="dispatch-empty-row" colspan="${HOURS+1}">No vehicles configured. Add vehicles in Settings.</td></tr>`;
+    html+=`<div class="dispatch-empty-row">No vehicles configured. Add vehicles in Settings.</div>`;
   }
 
   vehicleKeys.forEach(vname=>{
     const vDef=settings.vehicles.find(v=>v.name===vname);
     const plate=vDef&&vDef.plate?vDef.plate:'';
-    const vBookings=vehicleMap[vname]||[];
+    const vBookings=(vehicleMap[vname]||[]).slice().sort((a,b)=>(a.datetime||'').localeCompare(b.datetime||''));
 
-    // Single clean row per vehicle (no taxi tag sub-row)
-    const coverage = new Array(HOURS).fill(null);
-    const bMeta = [];
-    vBookings.forEach(b=>{
-      if(!b.datetime)return;
+    // Assign non-overlapping lanes so no trip is ever hidden
+    const lanes=[];
+    const placed=vBookings.map(b=>{
       const bd=new Date(b.datetime);
-      const startH=bd.getHours();
-      const startMin=bd.getMinutes();
-      const durMin=parseInt(b.duration||90)||90;
-      const endMin=startH*60+startMin+durMin;
-      const endH=Math.min(HOURS,Math.ceil(endMin/60));
-      const spanCols=Math.max(1,endH-startH);
-      for(let c=startH;c<Math.min(startH+spanCols,HOURS);c++){
-        coverage[c]=b.id;
-      }
-      bMeta.push({b,startH,spanCols:Math.min(spanCols,HOURS-startH),startMin});
+      const startMin=bd.getHours()*60+bd.getMinutes();
+      const durMin=Math.max(45, parseInt(b.duration||90)||90);
+      const endMin=Math.min(1440, startMin+durMin);
+      let lane=0;
+      while(lanes[lane]!==undefined && lanes[lane]>startMin) lane++;
+      lanes[lane]=endMin;
+      return {b,startMin,endMin,lane};
+    });
+    const laneCount=Math.max(1,lanes.length);
+    const rowHeight=Math.max(52, laneCount*46+8);
+
+    // Build clickable hour background slots
+    let slotsHtml='<div class="dispatch-hour-slots">';
+    for(let h=0;h<HOURS;h++){
+      const dtVal=`${dayStr}T${pad2(h)}:00`;
+      slotsHtml+=`<div class="dispatch-hour-slot" onclick="quickAddBooking('${dtVal}')" title="${currentLang==='ru'?'Добавить заказ на':'Add booking at'} ${pad2(h)}:00"></div>`;
+    }
+    slotsHtml+='</div>';
+
+    // Build positioned trip pills
+    let pillsHtml='';
+    placed.forEach(({b,startMin,endMin,lane})=>{
+      const leftPct=(startMin/1440)*100;
+      const widthPct=Math.max(((endMin-startMin)/1440)*100, 5.2);
+      const topPx=4+lane*46;
+      const ts=new Date(b.datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      const pShort=(b.pickup||'').split(',')[0].trim();
+      const dShort=(b.dropoff||'').split(',')[0].trim();
+      const routeTxt=pShort||dShort?`${pShort} → ${dShort}`:(b.name||'');
+      const drvTxt=b.driver?` · ${b.driver}`:'';
+      const titleAttr=`${ts} | ${b.name||''} | ${b.pickup||''} → ${b.dropoff||''}${drvTxt}`;
+      pillsHtml+=`<div class="dispatch-pill ${(b.status||'pending').toLowerCase()}" style="left:${leftPct.toFixed(2)}%;width:min(${widthPct.toFixed(2)}%, ${(100-leftPct).toFixed(2)}%);top:${topPx}px;" onclick="event.stopPropagation();showCalPopup(event,'${b.id}')" title="${esc(titleAttr)}">
+        <div class="dispatch-pill-top"><span>${ts}</span><span>${esc(b.name||routeTxt)}</span></div>
+        <div class="dispatch-pill-sub">${esc(routeTxt)}${esc(drvTxt)}</div>
+      </div>`;
     });
 
-    html+=`<tr>`;
-    html+=`<td class="dispatch-td-vname">${esc(vname)}${plate?`<small>${esc(plate)}</small>`:''}</td>`;
+    const nowLine=isToday?`<div class="dispatch-now-col" style="left:${nowPct.toFixed(2)}%;"></div>`:'';
 
-    let h=0;
-    while(h<HOURS){
-      const bm=bMeta.find(x=>x.startH===h);
-      if(bm){
-        const {b,spanCols,startMin}=bm;
-        const ts=new Date(b.datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-        const leftPct=Math.round(startMin/60*100);
-        html+=`<td class="dispatch-td-block" colspan="${spanCols}" onclick="showCalPopup(event,'${b.id}')">`;
-        html+=`<div class="dispatch-pill ${(b.status||'pending').toLowerCase()}" style="margin-left:${leftPct}%;margin-right:2px;" title="${esc(b.name)} ${ts}">`;
-        html+=`<div class="dispatch-pill-time">${ts}</div>`;
-        html+=`<div class="dispatch-pill-name">${esc(b.name)}</div>`;
-        html+=`</div></td>`;
-        h+=spanCols;
-      } else if(coverage[h]!==null){
-        h++;
-      } else {
-        const isMaj=h%6===0;
-        let nowStyle='';
-        if(isToday&&h===nowHour) nowStyle=`position:relative;`;
-        const dtVal=`${dayStr}T${pad2(h)}:00`;
-        html+=`<td class="dispatch-td-hour${isMaj?' major':''}" style="${nowStyle}" onclick="quickAddBooking('${dtVal}')" title="Click to add booking at ${pad2(h)}:00">`;
-        if(isToday&&h===nowHour){
-          const leftPx=Math.round(nowFrac*CELL_W);
-          html+=`<div class="dispatch-now-col" style="left:${leftPx}px"></div>`;
-        }
-        html+=`</td>`;
-        h++;
-      }
-    }
-    html+=`</tr>`;
+    html+=`<div class="dispatch-vrow" style="min-height:${rowHeight}px;">
+      <div class="dispatch-td-vname">${esc(vname)}${plate?`<small>${esc(plate)}</small>`:''}</div>
+      <div class="dispatch-track" style="min-height:${rowHeight}px;">${slotsHtml}${nowLine}${pillsHtml}</div>
+    </div>`;
   });
 
-  html+=`</tbody></table>`;
+  html+=`</div>`;
   container.innerHTML=html;
 
   // Sidebar (Screenshot 1)
