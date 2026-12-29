@@ -670,6 +670,41 @@
     .m-card-date { font-size:0.76rem; color:var(--gold); font-weight:600; margin-bottom:5px; }
     .m-card-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px; }
     .m-card-pill { font-size:0.68rem; padding:2px 8px; border-radius:20px; background:var(--table-hdr); color:var(--text-muted); }
+
+    /* ── PAYROLL TAB ────────────────────────────────── */
+    .payroll-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:18px; }
+    .payroll-card { background:var(--panel-bg); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; box-shadow:0 2px 10px rgba(0,0,0,0.03); }
+    .payroll-card.fedor { border-left:4px solid #8e44ad; }
+    .payroll-card.yura { border-left:4px solid #16a085; }
+    .payroll-card.total { border-left:4px solid var(--gold); }
+    .payroll-card-hdr { display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); }
+    .payroll-card-val { font-size:1.55rem; font-weight:800; color:var(--text-primary); line-height:1.1; }
+    .payroll-card-sub { font-size:0.76rem; color:var(--text-muted); display:flex; gap:10px; flex-wrap:wrap; }
+    .payroll-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background:var(--table-hdr); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:16px; }
+    .payroll-ctrl-group { display:flex; flex-direction:column; gap:4px; }
+    .payroll-ctrl-group label { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-secondary); }
+    .payroll-ctrl-group input, .payroll-ctrl-group select { padding:6px 10px; border-radius:7px; border:1px solid var(--border); background:var(--input-bg); color:var(--text-primary); font-family:inherit; font-size:0.84rem; }
+    .payroll-table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+    .payroll-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    .payroll-table th { background:var(--table-hdr); color:var(--gold); font-weight:700; text-transform:uppercase; font-size:0.7rem; letter-spacing:0.9px; padding:10px 12px; border-bottom:2px solid var(--border-gold); border-right:1px solid var(--border); text-align:left; white-space:nowrap; }
+    .payroll-table td { padding:9px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); vertical-align:top; }
+    .payroll-table tbody tr:hover { background:var(--table-hover); }
+    .payroll-table tfoot td { background:var(--table-hdr); font-weight:800; border-top:2px solid var(--border-gold); padding:11px 12px; }
+    .payroll-trip-item { font-size:0.78rem; padding:3px 0; border-bottom:1px dashed var(--border); display:flex; justify-content:space-between; gap:8px; }
+    .payroll-trip-item:last-child { border-bottom:none; }
+    .payroll-trip-route { color:var(--text-primary); }
+    .payroll-trip-meta { color:var(--text-muted); white-space:nowrap; font-size:0.74rem; }
+    .payroll-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+    .payroll-badge.fedor { background:rgba(142,68,173,0.12); color:#7d3c98; border:1px solid rgba(142,68,173,0.28); }
+    .payroll-badge.yura { background:rgba(22,160,133,0.12); color:#117a65; border:1px solid rgba(22,160,133,0.28); }
+    .payroll-badge.manual { background:rgba(214,137,16,0.12); color:#b9770e; border:1px solid rgba(214,137,16,0.3); }
+    .payroll-badge.auto { background:rgba(39,174,96,0.12); color:#1e8449; border:1px solid rgba(39,174,96,0.3); }
+    .payroll-amount-wrap { display:flex; align-items:center; gap:6px; justify-content:flex-end; }
+    .payroll-amount-input { width:96px; padding:6px 8px; border-radius:7px; border:1.5px solid var(--border); background:var(--input-bg); color:var(--text-primary); font-family:inherit; font-size:0.88rem; font-weight:700; text-align:right; }
+    .payroll-amount-input:focus { outline:none; border-color:var(--gold); }
+    .payroll-amount-input.is-auto { border-color:rgba(39,174,96,0.45); background:rgba(39,174,96,0.05); }
+    .payroll-reset-btn { background:none; border:1px solid var(--border); color:var(--text-muted); border-radius:6px; padding:4px 7px; cursor:pointer; font-size:0.75rem; }
+    .payroll-reset-btn:hover { color:var(--text-primary); border-color:var(--gold); }
   </style>
 </head>
 <body>
@@ -753,6 +788,10 @@
       <button class="nav-btn" id="nav-expenses" onclick="switchTab('expenses-tab',this)">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
         <span data-i18n="nav_expenses">Expenses</span>
+      </button>
+      <button class="nav-btn" id="nav-payroll" onclick="switchTab('payroll-tab',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+        <span data-i18n="nav_payroll">Payroll</span>
       </button>
       <button class="nav-btn" id="nav-analytics" onclick="switchTab('analytics-tab',this)">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"/></svg>
@@ -1119,6 +1158,65 @@
         </div>
       </div>
 
+      <!-- TAB: PAYROLL -->
+      <div id="payroll-tab" class="tab-content">
+        <div class="panel">
+          <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span data-i18n="pay_title">Driver Payroll (Fedor &amp; Yura)</span>
+            <button type="button" class="btn btn-secondary" style="padding:6px 14px;font-size:0.8rem;" onclick="printPayroll()" data-i18n-btn="pay_print">🖨️ Print</button>
+          </div>
+
+          <div class="payroll-summary-grid" id="payroll-summary-grid"></div>
+
+          <div class="payroll-controls">
+            <div class="payroll-ctrl-group">
+              <label data-i18n="pay_driver_flt">Driver</label>
+              <select id="payroll-driver-filter" onchange="renderPayroll()">
+                <option value="ALL" data-i18n-opt="pay_all_drivers">Fedor &amp; Yura</option>
+                <option value="fedor" data-i18n-opt="pay_fedor">Fedor</option>
+                <option value="yura" data-i18n-opt="pay_yura">Yura</option>
+              </select>
+            </div>
+            <div class="payroll-ctrl-group">
+              <label data-i18n="pay_start_date">From Date</label>
+              <input type="date" id="payroll-start-date" onchange="updatePayrollConfig('startDate', this.value)">
+            </div>
+            <div class="payroll-ctrl-group">
+              <label data-i18n="pay_auto_from">Auto-calc From</label>
+              <input type="date" id="payroll-auto-from" onchange="updatePayrollConfig('autoFromDate', this.value)">
+            </div>
+            <div class="payroll-ctrl-group">
+              <label data-i18n="pay_auto_mode">Auto Rule</label>
+              <select id="payroll-auto-mode" onchange="updatePayrollConfig('autoMode', this.value)">
+                <option value="per_trip" data-i18n-opt="pay_mode_trip">Fixed € / Trip</option>
+                <option value="per_day" data-i18n-opt="pay_mode_day">Fixed € / Day</option>
+              </select>
+            </div>
+            <div class="payroll-ctrl-group">
+              <label id="payroll-auto-val-label" data-i18n="pay_auto_val">Rate</label>
+              <input type="number" id="payroll-auto-val" min="0" step="1" style="width:90px;" onchange="updatePayrollConfig('autoValue', parseFloat(this.value)||0)">
+            </div>
+          </div>
+
+          <div class="payroll-table-wrap">
+            <table class="payroll-table" id="payroll-table">
+              <thead>
+                <tr>
+                  <th data-i18n="pay_col_date">Date</th>
+                  <th data-i18n="pay_col_driver">Driver</th>
+                  <th data-i18n="pay_col_trips">Trips</th>
+                  <th data-i18n="pay_col_mode">Mode</th>
+                  <th style="text-align:right;" data-i18n="pay_col_amount">Amount (€)</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-table-body"></tbody>
+              <tfoot id="payroll-table-foot"></tfoot>
+            </table>
+          </div>
+          <div id="payroll-no-data" class="no-data" style="display:none;" data-i18n="pay_no_data">No trips found for Fedor or Yura in this period.</div>
+        </div>
+      </div>
+
       <!-- TAB: ANALYTICS -->
       <div id="analytics-tab" class="tab-content">
         <div class="panel">
@@ -1263,6 +1361,10 @@
       <button class="mobile-nav-btn" id="mnav-expenses" onclick="switchTab('expenses-tab',document.getElementById('nav-expenses'));setMobileNav('mnav-expenses')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
         <span data-i18n="nav_expenses">Expenses</span>
+      </button>
+      <button class="mobile-nav-btn" id="mnav-payroll" onclick="switchTab('payroll-tab',document.getElementById('nav-payroll'));setMobileNav('mnav-payroll')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+        <span data-i18n="nav_payroll">Payroll</span>
       </button>
       <button class="mobile-nav-btn" id="mnav-analytics" onclick="switchTab('analytics-tab',document.getElementById('nav-analytics'));setMobileNav('mnav-analytics')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -1419,7 +1521,13 @@
 const LANG = {
   en: {
     nav_bookings:'Active Bookings', nav_calendar:'Calendar', nav_add:'Add Booking',
-    nav_archive:'Archive', nav_expenses:'Expenses', nav_analytics:'Analytics', nav_settings:'Settings',
+    nav_archive:'Archive', nav_expenses:'Expenses', nav_payroll:'Payroll', nav_analytics:'Analytics', nav_settings:'Settings',
+    pay_title:'Driver Payroll (Fedor & Yura)', pay_print:'🖨️ Print',
+    pay_driver_flt:'Driver', pay_all_drivers:'Fedor & Yura', pay_fedor:'Fedor', pay_yura:'Yura',
+    pay_start_date:'From Date', pay_auto_from:'Auto-calc From', pay_auto_mode:'Auto Rule',
+    pay_mode_trip:'Fixed € / Trip', pay_mode_day:'Fixed € / Day',
+    pay_auto_val:'Rate', pay_col_date:'Date', pay_col_driver:'Driver', pay_col_trips:'Trips',
+    pay_col_mode:'Mode', pay_col_amount:'Amount (€)', pay_no_data:'No trips found for Fedor or Yura in this period.',
     mnav_bookings:'Bookings', btn_add_short:'Add',
     f_name:'Customer Name', f_email:'Email', f_phone:'Phone (incl. country code)',
     f_datetime:'Date & Time', f_pickup:'Pickup Location', f_dropoff:'Dropoff Location',
@@ -1473,7 +1581,13 @@ const LANG = {
   },
   ru: {
     nav_bookings:'Активные заказы', nav_calendar:'Календарь', nav_add:'Добавить заказ',
-    nav_archive:'Архив', nav_expenses:'Расходы', nav_analytics:'Аналитика', nav_settings:'Настройки',
+    nav_archive:'Архив', nav_expenses:'Расходы', nav_payroll:'Зарплата', nav_analytics:'Аналитика', nav_settings:'Настройки',
+    pay_title:'Зарплатная ведомость (Федя и Юра)', pay_print:'🖨️ Печать',
+    pay_driver_flt:'Водитель', pay_all_drivers:'Федя и Юра', pay_fedor:'Федя', pay_yura:'Юра',
+    pay_start_date:'Начиная с', pay_auto_from:'Авторасчёт с', pay_auto_mode:'Правило авторасчёта',
+    pay_mode_trip:'Фикс € / поездка', pay_mode_day:'Фикс € / день',
+    pay_auto_val:'Ставка', pay_col_date:'Дата', pay_col_driver:'Водитель', pay_col_trips:'Поездки',
+    pay_col_mode:'Режим', pay_col_amount:'Сумма (€)', pay_no_data:'Нет поездок Феди и Юры за выбранный период.',
     mnav_bookings:'Заказы', btn_add_short:'Добавить',
     f_name:'Имя клиента', f_email:'Email', f_phone:'Телефон (с кодом страны)',
     f_datetime:'Дата и время', f_pickup:'Откуда', f_dropoff:'Куда',
@@ -1690,7 +1804,14 @@ const DEFAULT_SETTINGS = {
     {id:'s5',name:'WhatsApp'},
     {id:'s6',name:'Hotel Concierge'},
     {id:'s7',name:'SIA High Level'}
-  ]
+  ],
+  payroll:{
+    startDate:'2026-12-13',
+    autoFromDate:'2026-12-30',
+    autoMode:'per_trip',
+    autoValue:0,
+    manualDaily:{}
+  }
 };
 function migrateSettings(s) {
   let changed = false;
@@ -1749,7 +1870,7 @@ function unlockApp(animate) {
   updateLogistPhoneDisplay();
   populateExpBookingLink();
 }
-function renderAll() { renderTable(); renderArchive(); renderCalendar(); updateAnalytics(); renderExpenses(); renderSettings(); populateAllVehicleSelects(); populateAllDriverSelects(); populateAllSourceSelects(); populateAllAffiliateSelects(); updateFilterDropdowns(); updatePartnersDatalist(); }
+function renderAll() { renderTable(); renderArchive(); renderCalendar(); updateAnalytics(); renderExpenses(); renderPayroll(); renderSettings(); populateAllVehicleSelects(); populateAllDriverSelects(); populateAllSourceSelects(); populateAllAffiliateSelects(); updateFilterDropdowns(); updatePartnersDatalist(); }
 
 // ═══════════════════════════════════════════════════
 // SETTINGS CRUD
@@ -2040,6 +2161,8 @@ function loadLocalData() {
       if(!settings.drivers || !settings.drivers.length) settings.drivers=[...DEFAULT_SETTINGS.drivers];
       if(!settings.partners || !settings.partners.length) settings.partners=[...DEFAULT_SETTINGS.partners];
       if(!settings.sources || !settings.sources.length) settings.sources=[...DEFAULT_SETTINGS.sources];
+      if(!settings.payroll) settings.payroll={...DEFAULT_SETTINGS.payroll, manualDaily:{}};
+      else settings.payroll={...DEFAULT_SETTINGS.payroll, ...settings.payroll, manualDaily:{...(settings.payroll.manualDaily||{})}};
       if(migrateSettings(settings)){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
     }
   }catch(e){}
@@ -2625,13 +2748,14 @@ function switchTab(tabId,btn) {
     if(tabId==='calendar-tab') mainEl.classList.add('full-width-layout');
     else mainEl.classList.remove('full-width-layout');
   }
-  const tabToMnav={'excel-tab':'mnav-excel','calendar-tab':'mnav-calendar','add-tab':'mnav-add','expenses-tab':'mnav-expenses','analytics-tab':'mnav-analytics','settings-tab':'mnav-settings'};
+  const tabToMnav={'excel-tab':'mnav-excel','calendar-tab':'mnav-calendar','add-tab':'mnav-add','expenses-tab':'mnav-expenses','payroll-tab':'mnav-payroll','analytics-tab':'mnav-analytics','settings-tab':'mnav-settings'};
   if(tabToMnav[tabId]&&document.getElementById(tabToMnav[tabId]))setMobileNav(tabToMnav[tabId]);
   if(tabId==='calendar-tab')renderCalendar();
   else if(tabId==='excel-tab')renderTable();
   else if(tabId==='archive-tab')renderArchive();
   else if(tabId==='analytics-tab')updateAnalytics();
   else if(tabId==='expenses-tab')renderExpenses();
+  else if(tabId==='payroll-tab')renderPayroll();
   else if(tabId==='settings-tab')renderSettings();
   closeAllNotifyMenus();
 }
@@ -4466,6 +4590,306 @@ function closeDrop(drop, inputId) {
 function initAllAutocompletes() {
   [['m-pickup','ac-m-pickup'],['m-dropoff','ac-m-dropoff'],
    ['edit-pickup','ac-edit-pickup'],['edit-dropoff','ac-edit-dropoff']].forEach(([inp,drop]) => initAddressAutocomplete(inp, drop));
+}
+
+// ═══════════════════════════════════════════════════
+// PAYROLL (ЗАРПЛАТНАЯ ВЕДОМОСТЬ: ФЕДЯ И ЮРА)
+// ═══════════════════════════════════════════════════
+let payrollSaveTimer = null;
+
+function getPayrollConfig() {
+  if (!settings.payroll) {
+    settings.payroll = { startDate:'2026-12-13', autoFromDate:'2026-12-30', autoMode:'per_trip', autoValue:0, manualDaily:{} };
+  }
+  if (settings.payroll.autoMode !== 'per_trip' && settings.payroll.autoMode !== 'per_day') {
+    settings.payroll.autoMode = 'per_trip';
+  }
+  if (!settings.payroll.manualDaily) settings.payroll.manualDaily = {};
+  return settings.payroll;
+}
+
+function normalizePayrollDriver(name) {
+  const s = (name || '').toString().trim().toLowerCase();
+  if (!s) return null;
+  if (s.includes('фед') || s.includes('fedor') || s.includes('fedya')) return 'fedor';
+  if (s.includes('юр') || s.includes('yura') || s.includes('yuri')) return 'yura';
+  return null;
+}
+
+function payrollDriverLabel(key) {
+  if (key === 'fedor') return currentLang === 'ru' ? 'Федя' : 'Fedor';
+  if (key === 'yura') return currentLang === 'ru' ? 'Юра' : 'Yura';
+  return key;
+}
+
+function updatePayrollConfig(field, value) {
+  const cfg = getPayrollConfig();
+  cfg[field] = value;
+  saveSettings();
+  renderPayroll();
+}
+
+function computeAutoDayAmount(trips, cfg) {
+  const val = parseFloat(cfg.autoValue) || 0;
+  if (cfg.autoMode === 'per_day') return trips.length > 0 ? Math.round(val * 100) / 100 : 0;
+  return Math.round(trips.length * val * 100) / 100;
+}
+
+function setPayrollManualAmount(key, rawVal) {
+  const cfg = getPayrollConfig();
+  const trimmed = (rawVal || '').toString().trim();
+  if (trimmed === '') {
+    delete cfg.manualDaily[key];
+  } else {
+    const num = parseFloat(trimmed);
+    if (!isNaN(num)) cfg.manualDaily[key] = num;
+  }
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  clearTimeout(payrollSaveTimer);
+  payrollSaveTimer = setTimeout(() => { pushSettingsToCloud(); }, 600);
+  renderPayroll(true);
+}
+
+function resetPayrollOverride(key) {
+  const cfg = getPayrollConfig();
+  delete cfg.manualDaily[key];
+  saveSettings();
+  renderPayroll();
+}
+
+function fmtPayrollDate(dateStr) {
+  try {
+    const d = new Date(dateStr + 'T12:00:00');
+    const loc = currentLang === 'ru' ? 'ru-RU' : 'en-GB';
+    return d.toLocaleDateString(loc, { day:'2-digit', month:'2-digit', year:'numeric', weekday:'short' });
+  } catch (e) { return dateStr; }
+}
+
+function buildPayrollRows() {
+  const cfg = getPayrollConfig();
+  const startDate = cfg.startDate || '2026-12-13';
+  const autoFrom = cfg.autoFromDate || '2026-12-30';
+  const grouped = {};
+
+  bookings.forEach(b => {
+    if (!b || b.status === 'Cancelled' || !b.datetime) return;
+    const dKey = normalizePayrollDriver(b.driver);
+    if (!dKey) return;
+    const dateStr = b.datetime.slice(0, 10);
+    if (dateStr < startDate) return;
+    const rowKey = `${dKey}_${dateStr}`;
+    if (!grouped[rowKey]) grouped[rowKey] = { key: rowKey, driver: dKey, date: dateStr, trips: [] };
+    grouped[rowKey].trips.push(b);
+  });
+
+  // Also include days that already have a manual entry even if trips were removed
+  Object.keys(cfg.manualDaily || {}).forEach(rowKey => {
+    const idx = rowKey.indexOf('_');
+    if (idx < 0) return;
+    const dKey = rowKey.slice(0, idx);
+    const dateStr = rowKey.slice(idx + 1);
+    if ((dKey === 'fedor' || dKey === 'yura') && dateStr >= startDate && !grouped[rowKey]) {
+      grouped[rowKey] = { key: rowKey, driver: dKey, date: dateStr, trips: [] };
+    }
+  });
+
+  const rows = Object.values(grouped).map(r => {
+    r.trips.sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''));
+    const isAutoDate = r.date >= autoFrom;
+    const hasManual = cfg.manualDaily && cfg.manualDaily[r.key] !== undefined && cfg.manualDaily[r.key] !== '';
+    const autoAmt = computeAutoDayAmount(r.trips, cfg);
+    let amount = null;
+    let mode = isAutoDate ? 'auto' : 'manual';
+    if (hasManual) {
+      amount = parseFloat(cfg.manualDaily[r.key]) || 0;
+      if (isAutoDate) mode = 'override';
+    } else if (isAutoDate) {
+      amount = autoAmt;
+    }
+    return { ...r, isAutoDate, hasManual, autoAmt, amount, mode };
+  });
+
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.driver.localeCompare(b.driver));
+  return rows;
+}
+
+function renderPayroll(keepFocus = false) {
+  const tbody = document.getElementById('payroll-table-body');
+  const tfoot = document.getElementById('payroll-table-foot');
+  const sumGrid = document.getElementById('payroll-summary-grid');
+  const noData = document.getElementById('payroll-no-data');
+  if (!tbody || !sumGrid) return;
+
+  const cfg = getPayrollConfig();
+  const startInp = document.getElementById('payroll-start-date');
+  const autoInp = document.getElementById('payroll-auto-from');
+  const modeSel = document.getElementById('payroll-auto-mode');
+  const valInp = document.getElementById('payroll-auto-val');
+  const valLbl = document.getElementById('payroll-auto-val-label');
+  if (startInp && startInp.value !== cfg.startDate) startInp.value = cfg.startDate || '2026-12-13';
+  if (autoInp && autoInp.value !== cfg.autoFromDate) autoInp.value = cfg.autoFromDate || '2026-12-30';
+  if (modeSel && modeSel.value !== cfg.autoMode) modeSel.value = cfg.autoMode || 'per_trip';
+  if (valInp && document.activeElement !== valInp) valInp.value = cfg.autoValue ?? 0;
+  if (valLbl) {
+    valLbl.textContent = currentLang === 'ru' ? 'Фикс. сумма (€)' : 'Fixed Sum (€)';
+  }
+
+  const allRows = buildPayrollRows();
+  const flt = (document.getElementById('payroll-driver-filter') || {}).value || 'ALL';
+  const visibleRows = flt === 'ALL' ? allRows : allRows.filter(r => r.driver === flt);
+
+  // Totals per driver
+  const startDate = cfg.startDate || '2026-12-13';
+  const stats = {
+    fedor: { earned: 0, trips: 0, days: 0, paid: 0 },
+    yura:  { earned: 0, trips: 0, days: 0, paid: 0 }
+  };
+  allRows.forEach(r => {
+    stats[r.driver].days += 1;
+    stats[r.driver].trips += r.trips.length;
+    if (r.amount !== null) stats[r.driver].earned += r.amount;
+  });
+  expenses.forEach(e => {
+    if (!e || (e.date && e.date < startDate)) return;
+    if (e.category === 'driver_fedor') stats.fedor.paid += (parseFloat(e.amount) || 0);
+    if (e.category === 'driver_yura') stats.yura.paid += (parseFloat(e.amount) || 0);
+  });
+
+  const ru = currentLang === 'ru';
+  const totEarned = stats.fedor.earned + stats.yura.earned;
+  const totPaid = stats.fedor.paid + stats.yura.paid;
+  const totBal = totEarned - totPaid;
+
+  sumGrid.innerHTML = `
+    <div class="payroll-card fedor">
+      <div class="payroll-card-hdr"><span>👤 ${ru ? 'Федя' : 'Fedor'}</span><span>${stats.fedor.trips} ${ru ? 'поездок' : 'trips'} · ${stats.fedor.days} ${ru ? 'дн.' : 'd.'}</span></div>
+      <div class="payroll-card-val">€${stats.fedor.earned.toFixed(0)}</div>
+      <div class="payroll-card-sub">
+        <span>${ru ? 'Выплачено' : 'Paid'}: <strong>€${stats.fedor.paid.toFixed(0)}</strong></span>
+        <span>${ru ? 'Остаток' : 'Balance'}: <strong>€${(stats.fedor.earned - stats.fedor.paid).toFixed(0)}</strong></span>
+      </div>
+    </div>
+    <div class="payroll-card yura">
+      <div class="payroll-card-hdr"><span>👤 ${ru ? 'Юра' : 'Yura'}</span><span>${stats.yura.trips} ${ru ? 'поездок' : 'trips'} · ${stats.yura.days} ${ru ? 'дн.' : 'd.'}</span></div>
+      <div class="payroll-card-val">€${stats.yura.earned.toFixed(0)}</div>
+      <div class="payroll-card-sub">
+        <span>${ru ? 'Выплачено' : 'Paid'}: <strong>€${stats.yura.paid.toFixed(0)}</strong></span>
+        <span>${ru ? 'Остаток' : 'Balance'}: <strong>€${(stats.yura.earned - stats.yura.paid).toFixed(0)}</strong></span>
+      </div>
+    </div>
+    <div class="payroll-card total">
+      <div class="payroll-card-hdr"><span>📊 ${ru ? 'Итого (Федя + Юра)' : 'Total (Fedor + Yura)'}</span><span>${stats.fedor.trips + stats.yura.trips} ${ru ? 'поездок' : 'trips'}</span></div>
+      <div class="payroll-card-val">€${totEarned.toFixed(0)}</div>
+      <div class="payroll-card-sub">
+        <span>${ru ? 'Выплачено' : 'Paid'}: <strong>€${totPaid.toFixed(0)}</strong></span>
+        <span>${ru ? 'К выплате' : 'To pay'}: <strong>€${totBal.toFixed(0)}</strong></span>
+      </div>
+    </div>
+  `;
+
+  if (keepFocus) {
+    const visTotal = visibleRows.reduce((s, r) => s + (r.amount !== null ? r.amount : 0), 0);
+    const visTrips = visibleRows.reduce((s, r) => s + r.trips.length, 0);
+    if (tfoot) {
+      tfoot.innerHTML = visibleRows.length ? `
+        <tr>
+          <td colspan="2">${ru ? 'Итого за период' : 'Period Total'} (${visibleRows.length} ${ru ? 'дн.' : 'days'})</td>
+          <td>${visTrips} ${ru ? 'поездок' : 'trips'}</td>
+          <td></td>
+          <td style="text-align:right;font-size:1rem;color:var(--gold);">€${visTotal.toFixed(0)}</td>
+        </tr>` : '';
+    }
+    return;
+  }
+
+  if (!visibleRows.length) {
+    tbody.innerHTML = '';
+    if (tfoot) tfoot.innerHTML = '';
+    if (noData) noData.style.display = 'block';
+    return;
+  }
+  if (noData) noData.style.display = 'none';
+
+  tbody.innerHTML = visibleRows.map(r => {
+    const tripsHtml = r.trips.length
+      ? r.trips.map(b => {
+          const time = (b.datetime || '').slice(11, 16);
+          const route = `${esc(b.pickup || '?')} → ${esc(b.dropoff || '?')}`;
+          const priceTxt = b.price ? `€${parseFloat(b.price).toFixed(0)}` : '—';
+          return `<div class="payroll-trip-item">
+            <span class="payroll-trip-route"><strong>${esc(time)}</strong> ${route}${b.name ? ` <span style="color:var(--text-muted);">(${esc(b.name)})</span>` : ''}</span>
+            <span class="payroll-trip-meta">${priceTxt}</span>
+          </div>`;
+        }).join('')
+      : `<span style="color:var(--text-muted);font-size:0.78rem;">${ru ? 'Нет поездок' : 'No trips'}</span>`;
+
+    const modeBadge = r.mode === 'auto'
+      ? `<span class="payroll-badge auto">${ru ? 'Авто' : 'Auto'}</span>`
+      : r.mode === 'override'
+        ? `<span class="payroll-badge manual">${ru ? 'Ручн. (авто)' : 'Manual (auto)'}</span>`
+        : `<span class="payroll-badge manual">${ru ? 'Вручную' : 'Manual'}</span>`;
+
+    const inputVal = r.amount !== null ? r.amount : '';
+    const isAutoClass = r.mode === 'auto' ? 'is-auto' : '';
+    const resetBtn = r.mode === 'override'
+      ? `<button type="button" class="payroll-reset-btn" title="${ru ? 'Вернуть авторасчёт' : 'Reset to auto'}" onclick="resetPayrollOverride('${r.key}')">↺</button>`
+      : '';
+
+    return `<tr>
+      <td style="white-space:nowrap;font-weight:600;">${esc(fmtPayrollDate(r.date))}</td>
+      <td><span class="payroll-badge ${r.driver}">${esc(payrollDriverLabel(r.driver))}</span></td>
+      <td>${tripsHtml}</td>
+      <td style="white-space:nowrap;">${modeBadge}</td>
+      <td>
+        <div class="payroll-amount-wrap">
+          ${resetBtn}
+          <input type="number" step="1" min="0" class="payroll-amount-input ${isAutoClass}"
+            value="${inputVal}"
+            placeholder="${ru ? 'ввести...' : 'enter...'}"
+            oninput="setPayrollManualAmount('${r.key}', this.value)">
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const visTotal = visibleRows.reduce((s, r) => s + (r.amount !== null ? r.amount : 0), 0);
+  const visTrips = visibleRows.reduce((s, r) => s + r.trips.length, 0);
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="2">${ru ? 'Итого за период' : 'Period Total'} (${visibleRows.length} ${ru ? 'дн.' : 'days'})</td>
+        <td>${visTrips} ${ru ? 'поездок' : 'trips'}</td>
+        <td></td>
+        <td style="text-align:right;font-size:1rem;color:var(--gold);">€${visTotal.toFixed(0)}</td>
+      </tr>`;
+  }
+}
+
+function printPayroll() {
+  const ru = currentLang === 'ru';
+  const cfg = getPayrollConfig();
+  const rows = buildPayrollRows();
+  const flt = (document.getElementById('payroll-driver-filter') || {}).value || 'ALL';
+  const vis = flt === 'ALL' ? rows : rows.filter(r => r.driver === flt);
+  const total = vis.reduce((s, r) => s + (r.amount !== null ? r.amount : 0), 0);
+  const w = window.open('', '_blank', 'width=900,height=700');
+  if (!w) return;
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${ru ? 'Зарплатная ведомость' : 'Driver Payroll'}</title>
+    <style>body{font-family:Arial,sans-serif;padding:24px;color:#111;}h2{margin:0 0 6px;}p{margin:0 0 16px;color:#555;font-size:13px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top;}
+    th{background:#f4f4f4;}tfoot td{font-weight:bold;background:#fafafa;}</style></head><body>
+    <h2>${ru ? 'Зарплатная ведомость — Федя и Юра' : 'Driver Payroll — Fedor & Yura'}</h2>
+    <p>${ru ? 'Период с' : 'From'}: ${cfg.startDate} · ${ru ? 'Авторасчёт с' : 'Auto from'}: ${cfg.autoFromDate}</p>
+    <table><thead><tr><th>${ru ? 'Дата' : 'Date'}</th><th>${ru ? 'Водитель' : 'Driver'}</th><th>${ru ? 'Поездки' : 'Trips'}</th><th style="text-align:right;">${ru ? 'Сумма (€)' : 'Amount (€)'}</th></tr></thead>
+    <tbody>${vis.map(r => `<tr>
+      <td>${fmtPayrollDate(r.date)}</td>
+      <td>${payrollDriverLabel(r.driver)}</td>
+      <td>${r.trips.map(b => `${(b.datetime||'').slice(11,16)} ${esc(b.pickup||'')} → ${esc(b.dropoff||'')}`).join('<br>')}</td>
+      <td style="text-align:right;">${r.amount !== null ? '€' + r.amount.toFixed(0) : '—'}</td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">${ru ? 'Итого' : 'Total'}</td><td style="text-align:right;">€${total.toFixed(0)}</td></tr></tfoot></table>
+    <script>window.onload=()=>window.print();<\/script></body></html>`);
+  w.document.close();
 }
 
 // ═══════════════════════════════════════════════════
