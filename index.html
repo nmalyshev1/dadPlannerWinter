@@ -1163,7 +1163,11 @@
         <div class="panel">
           <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <span data-i18n="pay_title">Driver Payroll (Fedor &amp; Yura)</span>
-            <button type="button" class="btn btn-secondary" style="padding:6px 14px;font-size:0.8rem;" onclick="printPayroll()" data-i18n-btn="pay_print">🖨️ Print</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('fedor')" data-i18n-btn="pay_dl_fedor">⬇️ Fedor</button>
+              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('yura')" data-i18n-btn="pay_dl_yura">⬇️ Yura</button>
+              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="printPayroll()" data-i18n-btn="pay_print">🖨️ Print</button>
+            </div>
           </div>
 
           <div class="payroll-summary-grid" id="payroll-summary-grid"></div>
@@ -1522,7 +1526,7 @@ const LANG = {
   en: {
     nav_bookings:'Active Bookings', nav_calendar:'Calendar', nav_add:'Add Booking',
     nav_archive:'Archive', nav_expenses:'Expenses', nav_payroll:'Payroll', nav_analytics:'Analytics', nav_settings:'Settings',
-    pay_title:'Driver Payroll (Fedor & Yura)', pay_print:'🖨️ Print',
+    pay_title:'Driver Payroll (Fedor & Yura)', pay_print:'🖨️ Print', pay_dl_fedor:'⬇️ Fedor', pay_dl_yura:'⬇️ Yura',
     pay_driver_flt:'Driver', pay_all_drivers:'Fedor & Yura', pay_fedor:'Fedor', pay_yura:'Yura',
     pay_start_date:'From Date', pay_auto_from:'Auto-calc From', pay_auto_mode:'Auto Rule',
     pay_mode_trip:'Fixed € / Trip', pay_mode_day:'Fixed € / Day',
@@ -1582,7 +1586,7 @@ const LANG = {
   ru: {
     nav_bookings:'Активные заказы', nav_calendar:'Календарь', nav_add:'Добавить заказ',
     nav_archive:'Архив', nav_expenses:'Расходы', nav_payroll:'Зарплата', nav_analytics:'Аналитика', nav_settings:'Настройки',
-    pay_title:'Зарплатная ведомость (Федя и Юра)', pay_print:'🖨️ Печать',
+    pay_title:'Зарплатная ведомость (Федя и Юра)', pay_print:'🖨️ Печать', pay_dl_fedor:'⬇️ Федя', pay_dl_yura:'⬇️ Юра',
     pay_driver_flt:'Водитель', pay_all_drivers:'Федя и Юра', pay_fedor:'Федя', pay_yura:'Юра',
     pay_start_date:'Начиная с', pay_auto_from:'Авторасчёт с', pay_auto_mode:'Правило авторасчёта',
     pay_mode_trip:'Фикс € / поездка', pay_mode_day:'Фикс € / день',
@@ -4863,6 +4867,100 @@ function renderPayroll(keepFocus = false) {
         <td style="text-align:right;font-size:1rem;color:var(--gold);">€${visTotal.toFixed(0)}</td>
       </tr>`;
   }
+}
+
+function buildDriverPayrollDocHtml(driverKey) {
+  const ru = currentLang === 'ru';
+  const cfg = getPayrollConfig();
+  const startDate = cfg.startDate || '2026-12-13';
+  const driverName = payrollDriverLabel(driverKey);
+  const rows = buildPayrollRows().filter(r => r.driver === driverKey);
+  const totalEarned = rows.reduce((s, r) => s + (r.amount !== null ? r.amount : 0), 0);
+  const totalTrips = rows.reduce((s, r) => s + r.trips.length, 0);
+  const expCat = driverKey === 'fedor' ? 'driver_fedor' : 'driver_yura';
+  const driverExps = expenses.filter(e => e && e.category === expCat && (!e.date || e.date >= startDate));
+  const totalPaid = driverExps.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const balance = totalEarned - totalPaid;
+  const generatedAt = new Date().toLocaleDateString(ru ? 'ru-RU' : 'en-GB', { day:'2-digit', month:'2-digit', year:'numeric' });
+
+  const rowsHtml = rows.length ? rows.map(r => `<tr>
+      <td style="white-space:nowrap;font-weight:600;">${esc(fmtPayrollDate(r.date))}</td>
+      <td>${r.trips.length ? r.trips.map(b => `<div class="trip"><strong>${esc((b.datetime||'').slice(11,16))}</strong> ${esc(b.pickup||'?')} &rarr; ${esc(b.dropoff||'?')}${b.name ? ` <span class="muted">(${esc(b.name)})</span>` : ''}</div>`).join('') : `<span class="muted">${ru ? 'Нет поездок' : 'No trips'}</span>`}</td>
+      <td style="text-align:center;">${r.trips.length}</td>
+      <td style="text-align:right;font-weight:700;white-space:nowrap;">${r.amount !== null ? '€' + r.amount.toFixed(0) : '—'}</td>
+    </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#777;padding:20px;">${ru ? 'Нет поездок за выбранный период.' : 'No trips in this period.'}</td></tr>`;
+
+  const paidRowsHtml = driverExps.length ? `
+    <h3>${ru ? 'Выплаты / Авансы' : 'Payments / Advances'}</h3>
+    <table>
+      <thead><tr><th>${ru ? 'Дата' : 'Date'}</th><th>${ru ? 'Описание' : 'Description'}</th><th style="text-align:right;">${ru ? 'Сумма (€)' : 'Amount (€)'}</th></tr></thead>
+      <tbody>${driverExps.map(e => `<tr>
+        <td style="white-space:nowrap;">${esc(e.date || '—')}</td>
+        <td>${esc(e.description || '—')}</td>
+        <td style="text-align:right;font-weight:700;">€${(parseFloat(e.amount)||0).toFixed(0)}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : '';
+
+  return `<!DOCTYPE html><html lang="${ru ? 'ru' : 'en'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${ru ? 'Зарплатная ведомость' : 'Payroll Statement'} — ${esc(driverName)}</title>
+    <style>
+      body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:24px;color:#1a1a1a;background:#fff;}
+      .hdr{border-bottom:2px solid #b8942a;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;}
+      h1{margin:0;font-size:22px;color:#111;}
+      .sub{color:#555;font-size:13px;margin-top:4px;}
+      .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+      .card{border:1px solid #e2e2e2;border-radius:8px;padding:12px 14px;background:#faf9f6;}
+      .card-lbl{font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:#666;font-weight:700;}
+      .card-val{font-size:20px;font-weight:800;margin-top:4px;color:#111;}
+      .card.accent{border-color:#b8942a;background:#fdfaf0;}
+      .card.accent .card-val{color:#9a7718;}
+      h3{margin:22px 0 10px;font-size:15px;color:#222;}
+      table{width:100%;border-collapse:collapse;font-size:13px;}
+      th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top;}
+      th{background:#f5f2ea;color:#7a5e10;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;}
+      tfoot td{font-weight:800;background:#faf9f6;border-top:2px solid #b8942a;}
+      .trip{padding:2px 0;}
+      .muted{color:#777;font-size:12px;}
+      @media print{body{padding:0;}}
+    </style></head><body>
+    <div class="hdr">
+      <div>
+        <h1>${ru ? 'Зарплатная ведомость' : 'Payroll Statement'} — ${esc(driverName)}</h1>
+        <div class="sub">${ru ? 'Период с' : 'Period from'}: ${esc(startDate)} &middot; ${ru ? 'Сформировано' : 'Generated'}: ${esc(generatedAt)}</div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="card-lbl">${ru ? 'Поездок / Дней' : 'Trips / Days'}</div><div class="card-val">${totalTrips} / ${rows.length}</div></div>
+      <div class="card"><div class="card-lbl">${ru ? 'Начислено' : 'Total Earned'}</div><div class="card-val">€${totalEarned.toFixed(0)}</div></div>
+      <div class="card"><div class="card-lbl">${ru ? 'Выплачено' : 'Paid'}</div><div class="card-val">€${totalPaid.toFixed(0)}</div></div>
+      <div class="card accent"><div class="card-lbl">${ru ? 'К выплате' : 'Balance Due'}</div><div class="card-val">€${balance.toFixed(0)}</div></div>
+    </div>
+    <h3>${ru ? 'Поездки по дням' : 'Daily Trips'}</h3>
+    <table>
+      <thead><tr><th>${ru ? 'Дата' : 'Date'}</th><th>${ru ? 'Маршруты' : 'Trips'}</th><th style="text-align:center;">${ru ? 'Кол-во' : 'Qty'}</th><th style="text-align:right;">${ru ? 'Сумма (€)' : 'Amount (€)'}</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot><tr><td colspan="2">${ru ? 'Итого' : 'Total'} (${rows.length} ${ru ? 'дн.' : 'days'})</td><td style="text-align:center;">${totalTrips}</td><td style="text-align:right;">€${totalEarned.toFixed(0)}</td></tr></tfoot>
+    </table>
+    ${paidRowsHtml}
+  </body></html>`;
+}
+
+function downloadDriverPayroll(driverKey) {
+  const cfg = getPayrollConfig();
+  const startDate = cfg.startDate || '2026-12-13';
+  const html = buildDriverPayrollDocHtml(driverKey);
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `payroll_${driverKey}_from_${startDate}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(currentLang === 'ru'
+    ? `Документ для ${payrollDriverLabel(driverKey)} скачан`
+    : `Document downloaded for ${payrollDriverLabel(driverKey)}`);
 }
 
 function printPayroll() {
