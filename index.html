@@ -1108,11 +1108,7 @@
                   <option value="rental" data-i18n-opt="cat_rental">🏠 Rental</option>
                   <option value="partner" data-i18n-opt="cat_partner">🤝 Partner</option>
                   <option value="commission" data-i18n-opt="cat_commission">💸 Commission</option>
-                  <option value="fuel" data-i18n-opt="cat_fuel">⛽ Fuel</option>
-                  <option value="toll" data-i18n-opt="cat_toll">🛣️ Toll</option>
-                  <option value="driver_fedor" data-i18n-opt="cat_driver_fedor">👤 Driver Fedor</option>
-                  <option value="driver_yura" data-i18n-opt="cat_driver_yura">👤 Driver Yura</option>
-                  <option value="other" data-i18n-opt="cat_other">📦 Other</option>
+                  <option value="fuel" data-i18n-opt="cat_fuel">⛽ Fuel &amp; Toll</option>
                 </select>
               </div>
               <div class="form-group" id="exp-partner-group" style="display:none;">
@@ -1136,11 +1132,7 @@
             <select id="exp-filter-cat" onchange="renderExpenses()">
               <option value="ALL">All</option>
               <option value="rental">Rental</option><option value="partner">Partner</option>
-              <option value="commission">Commission</option><option value="fuel">Fuel</option>
-              <option value="toll">Toll</option>
-              <option value="driver_fedor" data-i18n-opt="cat_driver_fedor">👤 Driver Fedor</option>
-              <option value="driver_yura" data-i18n-opt="cat_driver_yura">👤 Driver Yura</option>
-              <option value="other">Other</option>
+              <option value="commission">Commission</option><option value="fuel" data-i18n-opt="cat_fuel">⛽ Fuel &amp; Toll</option>
             </select>
             <input type="month" id="exp-filter-month" onchange="renderExpenses()">
             <button class="btn btn-secondary" style="padding:8px 12px;" onclick="clearExpenseFilters()" data-i18n-btn="btn_clear">Clear</button>
@@ -1551,7 +1543,7 @@ const LANG = {
     exp_desc:'Description', exp_partner_name:'Partner / Agency', exp_save:'Save Expense',
     exp_records:'Expense Records',
     cat_rental:'🏠 Rental', cat_partner:'🤝 Partner', cat_commission:'💸 Commission',
-    cat_fuel:'⛽ Fuel', cat_toll:'🛣️ Toll', cat_driver_fedor:'👤 Driver Fedor', cat_driver_yura:'👤 Driver Yura', cat_other:'📦 Other',
+    cat_fuel:'⛽ Fuel & Toll', cat_toll:'🛣️ Toll', cat_driver_fedor:'👤 Driver Fedor', cat_driver_yura:'👤 Driver Yura', cat_other:'📦 Other',
     an_net:'Net Profit', an_conf_rev:'Confirmed Revenue', an_paid:'Paid to You',
     an_awaiting:'Awaiting Payment', an_expenses:'Total Expenses', an_commission:'Commissions Paid',
     an_rental:'Rental Costs', an_partner:'Partner Costs', an_total:'Total Bookings',
@@ -1611,7 +1603,7 @@ const LANG = {
     exp_desc:'Описание', exp_partner_name:'Партнёр / Агентство', exp_save:'Сохранить расход',
     exp_records:'Записи расходов',
     cat_rental:'🏠 Аренда авто', cat_partner:'🤝 Партнёр', cat_commission:'💸 Комиссия',
-    cat_fuel:'⛽ Топливо', cat_toll:'🛣️ Дорожный сбор', cat_driver_fedor:'👤 Водитель Федор', cat_driver_yura:'👤 Водитель Юра', cat_other:'📦 Прочее',
+    cat_fuel:'⛽ Топливо и дороги', cat_toll:'🛣️ Дорожный сбор', cat_driver_fedor:'👤 Водитель Федор', cat_driver_yura:'👤 Водитель Юра', cat_other:'📦 Прочее',
     an_net:'Чистая прибыль', an_conf_rev:'Подтверждённая выручка', an_paid:'Получено оплат',
     an_awaiting:'Ожидает оплаты', an_expenses:'Всего расходов', an_commission:'Комиссии',
     an_rental:'Аренда авто', an_partner:'Партнёры', an_total:'Всего заказов',
@@ -4031,6 +4023,8 @@ function clearExpenseFilters(){document.getElementById('exp-filter-cat').value='
 function getExpenseCatLabel(cat){
   if(!cat) return 'Other';
   const labels={
+    fuel: currentLang==='ru'?'Топливо и дороги':'Fuel & Toll',
+    toll: currentLang==='ru'?'Топливо и дороги':'Fuel & Toll',
     driver_fedor: currentLang==='ru'?'Водитель Федор':'Driver Fedor',
     driver_yura: currentLang==='ru'?'Водитель Юра':'Driver Yura'
   };
@@ -4039,7 +4033,7 @@ function getExpenseCatLabel(cat){
 function renderExpenses(){
   const tbody=document.getElementById('expense-table-body'),noData=document.getElementById('expense-no-data');
   const fCat=document.getElementById('exp-filter-cat').value,fMonth=document.getElementById('exp-filter-month').value;
-  let filtered=expenses.filter(e=>(fCat==='ALL'||e.category===fCat)&&(!fMonth||e.date.startsWith(fMonth)));
+  let filtered=expenses.filter(e=>(fCat==='ALL'||(fCat==='fuel'?(e.category==='fuel'||e.category==='toll'):e.category===fCat))&&(!fMonth||e.date.startsWith(fMonth)));
   filtered.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const total=filtered.reduce((s,e)=>s+e.amount,0);
   document.getElementById('exp-total-badge').textContent=`Total: €${total.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})}`;
