@@ -6,6 +6,7 @@
   <title>V-TRANSFER Winter | Operator Panel</title>
   <meta name="robots" content="noindex, nofollow">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <style>
     /* ── LIGHT THEME ───────────────────────────────── */
     :root {
@@ -1164,8 +1165,8 @@
           <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <span data-i18n="pay_title">Driver Payroll (Fedor &amp; Yura)</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('fedor')" data-i18n-btn="pay_dl_fedor">⬇️ Fedor</button>
-              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('yura')" data-i18n-btn="pay_dl_yura">⬇️ Yura</button>
+              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('fedor')" data-i18n-btn="pay_dl_fedor">⬇️ PDF Fedor</button>
+              <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="downloadDriverPayroll('yura')" data-i18n-btn="pay_dl_yura">⬇️ PDF Yura</button>
               <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="printPayroll()" data-i18n-btn="pay_print">🖨️ Print</button>
             </div>
           </div>
@@ -1526,7 +1527,7 @@ const LANG = {
   en: {
     nav_bookings:'Active Bookings', nav_calendar:'Calendar', nav_add:'Add Booking',
     nav_archive:'Archive', nav_expenses:'Expenses', nav_payroll:'Payroll', nav_analytics:'Analytics', nav_settings:'Settings',
-    pay_title:'Driver Payroll (Fedor & Yura)', pay_print:'🖨️ Print', pay_dl_fedor:'⬇️ Fedor', pay_dl_yura:'⬇️ Yura',
+    pay_title:'Driver Payroll (Fedor & Yura)', pay_print:'🖨️ Print', pay_dl_fedor:'⬇️ PDF Fedor', pay_dl_yura:'⬇️ PDF Yura',
     pay_driver_flt:'Driver', pay_all_drivers:'Fedor & Yura', pay_fedor:'Fedor', pay_yura:'Yura',
     pay_start_date:'From Date', pay_auto_from:'Auto-calc From', pay_auto_mode:'Auto Rule',
     pay_mode_trip:'Fixed € / Trip', pay_mode_day:'Fixed € / Day',
@@ -1586,7 +1587,7 @@ const LANG = {
   ru: {
     nav_bookings:'Активные заказы', nav_calendar:'Календарь', nav_add:'Добавить заказ',
     nav_archive:'Архив', nav_expenses:'Расходы', nav_payroll:'Зарплата', nav_analytics:'Аналитика', nav_settings:'Настройки',
-    pay_title:'Зарплатная ведомость (Федя и Юра)', pay_print:'🖨️ Печать', pay_dl_fedor:'⬇️ Федя', pay_dl_yura:'⬇️ Юра',
+    pay_title:'Зарплатная ведомость (Федя и Юра)', pay_print:'🖨️ Печать', pay_dl_fedor:'⬇️ PDF Федя', pay_dl_yura:'⬇️ PDF Юра',
     pay_driver_flt:'Водитель', pay_all_drivers:'Федя и Юра', pay_fedor:'Федя', pay_yura:'Юра',
     pay_start_date:'Начиная с', pay_auto_from:'Авторасчёт с', pay_auto_mode:'Правило авторасчёта',
     pay_mode_trip:'Фикс € / поездка', pay_mode_day:'Фикс € / день',
@@ -4538,8 +4539,7 @@ async function fetchAddresses(q, inp, drop, inputId) {
   drop.innerHTML = '<div class="autocomplete-loading">Searching...</div>';
   drop.classList.add('open');
   try {
-    const euroCC='ad,al,at,ba,be,bg,by,ch,cy,cz,de,dk,ee,es,fi,fr,gb,gr,hr,hu,ie,is,it,li,lt,lu,lv,mc,md,me,mk,mt,nl,no,pl,pt,ro,rs,ru,se,si,sk,sm,tr,ua,va,xk';
-    const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=${euroCC}&q=${encodeURIComponent(q)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=fr&q=${encodeURIComponent(q)}`;
     const res = await fetch(url, {
       signal: acState[inputId].controller.signal,
       headers: { 'Accept-Language': 'en', 'User-Agent': 'VTransferPanel/1.0' }
@@ -4948,19 +4948,39 @@ function buildDriverPayrollDocHtml(driverKey) {
 function downloadDriverPayroll(driverKey) {
   const cfg = getPayrollConfig();
   const startDate = cfg.startDate || '2026-12-13';
-  const html = buildDriverPayrollDocHtml(driverKey);
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `payroll_${driverKey}_from_${startDate}.html`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(currentLang === 'ru'
-    ? `Документ для ${payrollDriverLabel(driverKey)} скачан`
-    : `Document downloaded for ${payrollDriverLabel(driverKey)}`);
+  const filename = `payroll_${driverKey}_from_${startDate}.pdf`;
+  const fullHtml = buildDriverPayrollDocHtml(driverKey);
+  if (typeof html2pdf === 'function') {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(fullHtml, 'text/html');
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:780px;background:#fff;color:#1a1a1a;padding:16px;';
+    const styleEl = doc.querySelector('style');
+    if (styleEl) wrap.appendChild(styleEl.cloneNode(true));
+    const bodyContent = document.createElement('div');
+    bodyContent.innerHTML = doc.body.innerHTML;
+    wrap.appendChild(bodyContent);
+    document.body.appendChild(wrap);
+    html2pdf().set({
+      margin: 10,
+      filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(wrap).save().then(() => {
+      document.body.removeChild(wrap);
+      showToast(currentLang === 'ru'
+        ? `PDF для ${payrollDriverLabel(driverKey)} скачан`
+        : `PDF downloaded for ${payrollDriverLabel(driverKey)}`);
+    }).catch(() => {
+      if (wrap.parentNode) document.body.removeChild(wrap);
+      const w = window.open('', '_blank', 'width=900,height=700');
+      if (w) { w.document.write(fullHtml + '<script>window.onload=()=>window.print();<\/script>'); w.document.close(); }
+    });
+  } else {
+    const w = window.open('', '_blank', 'width=900,height=700');
+    if (w) { w.document.write(fullHtml + '<script>window.onload=()=>window.print();<\/script>'); w.document.close(); }
+  }
 }
 
 function printPayroll() {
